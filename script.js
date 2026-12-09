@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s);
 const {createClient}=window.supabase;
 const db=createClient(window.WEDDING_SUPABASE_URL,window.WEDDING_SUPABASE_KEY);
 const eventId=window.WEDDING_EVENT_ID;
-const tokenFromUrl=new URLSearchParams(location.search).get('invite');
+let verifiedCode='';
 const enc=new TextEncoder();
 async function hashToken(token){const bytes=await crypto.subtle.digest('SHA-256',enc.encode(token));return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -11,14 +11,41 @@ function showAdmin(){ $('#invite').hidden=true;$('#admin').style.display='block'
 function showInvite(){ $('#admin').style.display='none';$('#invite').hidden=false;window.scrollTo(0,0);}
 $('#adminToggle').addEventListener('click',showAdmin);
 $('#backBtn').addEventListener('click',showInvite);
-if(!tokenFromUrl){$('#rsvpNote').textContent='Use the personal invitation link sent by the couple to submit your RSVP.';}
-else{$('#rsvpNote').textContent='Your invitation link is recognized. Your response will be saved securely.';}
+$('#codeForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const form=e.currentTarget;const code=String(new FormData(form).get('code')||'').trim().toUpperCase();
+ const btn=form.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Checking code…';setMsg($('#codeMessage'),'');
+ try{
+  const {data,error}=await db.rpc('verify_invitation_code',{code_input:code});
+  if(error)throw error;
+  if(!data?.ok){setMsg($('#codeMessage'),'That code was not recognized. Please check it and try again.');return;}
+  verifiedCode=code;
+  $('#codeGate').hidden=true;$('#invite').hidden=false;
+  $('#topCouple').textContent=data.couple_names||'Wedding Invitation';
+  $('#coupleNames').textContent=data.couple_names||'Wedding Invitation';
+  $('#guestGreeting').textContent='A special invitation for '+data.guest_name+'.';
+  $('#rsvpName').value=data.guest_name||'';
+  const date=data.event_date?new Date(data.event_date+'T12:00:00'):null;
+  $('#eventDate').textContent=date?date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}):'';
+  $('#venue').textContent=data.venue||'';
+  $('#eventAddress').textContent=data.address||'';
+  $('#eventTime').textContent=data.start_time||'';
+  const deadline=data.rsvp_deadline?new Date(data.rsvp_deadline+'T12:00:00'):null;
+  $('#rsvpDeadline').textContent=deadline?deadline.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'the RSVP deadline';
+  $('#rsvpNote').textContent='Your personal invitation code is verified. Your response will be saved securely.';
+  const limit=$('#rsvpForm select[name="guests"]');[...limit.options].forEach(o=>o.disabled=Number(o.value)>Number(data.guest_limit));
+  if(data.rsvp_status&&data.rsvp_status!=='pending')setMsg($('#rsvpNote'),'Your previous response: '+data.rsvp_status+'. You can update it below.');
+  window.scrollTo(0,0);
+ }catch(err){setMsg($('#codeMessage'),'We could not verify that code right now. Please try again.');}
+ finally{btn.disabled=false;btn.textContent='View my invitation';}
+});
+$('#rsvpNote').textContent='Enter your personal code above to unlock your invitation.';
 $('#rsvpForm').addEventListener('submit',async e=>{
  e.preventDefault();
- if(!tokenFromUrl){setMsg($('#rsvpNote'),'This form requires your personal invitation link. Please open the link provided by the couple.');return;}
+ if(!verifiedCode){setMsg($('#rsvpNote'),'Enter and verify your personal invitation code first.');return;}
  const form=new FormData(e.currentTarget);const count=Number(form.get('guests'));const btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
  try{
-  const {data,error}=await db.rpc('submit_rsvp',{invite_hash:await hashToken(tokenFromUrl),response_status:form.get('attendance'),party_size:count,contact_info:form.get('contact')||null});
+  const {data,error}=await db.rpc('submit_rsvp_by_code',{code_input:verifiedCode,response_status:form.get('attendance'),party_size:count,contact_info:form.get('contact')||null});
   if(error)throw error;
   $('#rsvpForm').hidden=true;$('#confirmation').style.display='block';
   setMsg($('#confirmText'),'Your response has been securely recorded.');setMsg($('#confirmCode'),data?.invite_code?'Your personal invitation code: '+data.invite_code+' — save it and show it at the gate.':'Keep your personal invitation link for event-day check-in.');
