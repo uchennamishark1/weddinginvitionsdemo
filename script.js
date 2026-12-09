@@ -7,8 +7,8 @@ const enc=new TextEncoder();
 async function hashToken(token){const bytes=await crypto.subtle.digest('SHA-256',enc.encode(token));return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setMsg(el,msg){if(el)el.textContent=msg;}
-function showAdmin(){ $('#invite').hidden=true;$('#admin').style.display='block';window.scrollTo(0,0);}
-function showInvite(){ $('#admin').style.display='none';$('#invite').hidden=false;window.scrollTo(0,0);}
+function showAdmin(){ $('#codeGate').hidden=true;$('#invite').hidden=true;$('#admin').style.display='block';window.scrollTo(0,0);}
+function showInvite(){ $('#admin').style.display='none';$('#invite').hidden=!verifiedCode;$('#codeGate').hidden=!!verifiedCode;window.scrollTo(0,0);}
 $('#adminToggle').addEventListener('click',showAdmin);
 $('#backBtn').addEventListener('click',showInvite);
 $('#codeForm').addEventListener('submit',async e=>{
@@ -48,7 +48,7 @@ $('#rsvpForm').addEventListener('submit',async e=>{
   const {data,error}=await db.rpc('submit_rsvp_by_code',{code_input:verifiedCode,response_status:form.get('attendance'),party_size:count,contact_info:form.get('contact')||null});
   if(error)throw error;
   $('#rsvpForm').hidden=true;$('#confirmation').style.display='block';
-  setMsg($('#confirmText'),'Your response has been securely recorded.');setMsg($('#confirmCode'),data?.invite_code?'Your personal invitation code: '+data.invite_code+' — save it and show it at the gate.':'Keep your personal invitation link for event-day check-in.');
+  setMsg($('#confirmText'),'Your response has been securely recorded.');setMsg($('#confirmCode'),data?.invite_code?'Your personal invitation code: '+data.invite_code+' — save it and show it at the gate.':'Your response is saved. Keep your invitation code for reference.');
  }catch(err){setMsg($('#rsvpNote'),err.message||'Could not submit RSVP. Check your invitation link and try again.');}
  finally{btn.disabled=false;btn.textContent='Send RSVP';}
 });
