@@ -18,10 +18,10 @@ $('#rsvpForm').addEventListener('submit',async e=>{
  if(!tokenFromUrl){setMsg($('#rsvpNote'),'This form requires your personal invitation link. Please open the link provided by the couple.');return;}
  const form=new FormData(e.currentTarget);const count=Number(form.get('guests'));const btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
  try{
-  const {data,error}=await db.rpc('submit_rsvp',{invite_hash:tokenFromUrl,response_status:form.get('attendance'),party_size:count,contact_info:form.get('contact')||null});
+  const {data,error}=await db.rpc('submit_rsvp',{invite_hash:await hashToken(tokenFromUrl),response_status:form.get('attendance'),party_size:count,contact_info:form.get('contact')||null});
   if(error)throw error;
   $('#rsvpForm').hidden=true;$('#confirmation').style.display='block';
-  setMsg($('#confirmText'),'Your response has been securely recorded.');setMsg($('#confirmCode'),'Please keep this personal invitation link for event-day check-in.');
+  setMsg($('#confirmText'),'Your response has been securely recorded.');setMsg($('#confirmCode'),data?.invite_code?'Your personal invitation code: '+data.invite_code+' — save it and show it at the gate.':'Keep your personal invitation link for event-day check-in.');
  }catch(err){setMsg($('#rsvpNote'),err.message||'Could not submit RSVP. Check your invitation link and try again.');}
  finally{btn.disabled=false;btn.textContent='Send RSVP';}
 });
@@ -40,18 +40,18 @@ async function refreshStaff(){
  if(staff.role==='admin')await loadGuests();
 }
 async function loadGuests(){
- const {data:invs,error}=await db.from('invitations').select('id,invitee_name,guest_limit,invite_token_hash,created_at').eq('event_id',eventId).order('created_at',{ascending:false});
+ const {data:invs,error}=await db.from('invitations').select('id,invitee_name,guest_limit,invite_token_hash,invite_token,invite_code,created_at').eq('event_id',eventId).order('created_at',{ascending:false});
  if(error){setMsg($('#guestList'),error.message);return;}
  const {data:rsvps}=await db.from('rsvps').select('invitation_id,status,guest_count,contact,submitted_at');
  const rs=new Map((rsvps||[]).map(r=>[r.invitation_id,r]));
- $('#guestList').innerHTML=(invs||[]).map(inv=>{const r=rs.get(inv.id);return '<div class="guest"><span><b>'+escapeHtml(inv.invitee_name)+'</b><br><small>'+escapeHtml(r?r.status:'No RSVP')+' · '+escapeHtml(r?r.guest_count:0)+' attending · limit '+inv.guest_limit+'</small></span><button type="button" data-invite="'+inv.id+'">Copy invite link</button></div>';}).join('')||'<p>No invitations yet.</p>';
- $('#guestList').querySelectorAll('[data-invite]').forEach(b=>b.addEventListener('click',async()=>{const inv=invs.find(i=>i.id===b.dataset.invite);const link=location.origin+location.pathname+'?invite='+encodeURIComponent(inv.invite_token_hash);await navigator.clipboard.writeText(link);b.textContent='Copied';}));
+ $('#guestList').innerHTML=(invs||[]).map(inv=>{const r=rs.get(inv.id);return '<div class="guest"><span><b>'+escapeHtml(inv.invitee_name)+'</b><br><small>Code: <strong>'+escapeHtml(inv.invite_code||'—')+'</strong> · '+escapeHtml(r?r.status:'No RSVP')+' · '+escapeHtml(r?r.guest_count:0)+' attending · limit '+inv.guest_limit+'</small></span><button type="button" data-invite="'+inv.id+'">Copy link + code</button></div>';}).join('')||'<p>No invitations yet.</p>';
+ $('#guestList').querySelectorAll('[data-invite]').forEach(b=>b.addEventListener('click',async()=>{const inv=invs.find(i=>i.id===b.dataset.invite);const link=location.origin+location.pathname+'?invite='+encodeURIComponent(inv.invite_token);await navigator.clipboard.writeText('Personal invitation link: '+link+'\nInvitation code: '+inv.invite_code+'\nKeep both for the wedding day.');b.textContent='Copied link + code';}));
 }
 $('#inviteForm').addEventListener('submit',async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget);const raw=crypto.randomUUID()+crypto.randomUUID();const token=raw.replaceAll('-','');const hash=token;
- const {error}=await db.from('invitations').insert({event_id:eventId,invite_token_hash:hash,invitee_name:f.get('invitee'),guest_limit:Number(f.get('limit'))});
+ e.preventDefault();const f=new FormData(e.currentTarget);const bytes=crypto.getRandomValues(new Uint8Array(24));const token=[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');const hash=await hashToken(token);const code='CE-'+[...crypto.getRandomValues(new Uint8Array(6))].map(b=>b%10).join('');
+ const {error}=await db.from('invitations').insert({event_id:eventId,invite_token_hash:hash,invite_token:token,invite_code:code,invitee_name:f.get('invitee'),guest_limit:Number(f.get('limit'))});
  if(error){setMsg($('#newInvite'),error.message);return;}
- const link=location.origin+location.pathname+'?invite='+encodeURIComponent(token);setMsg($('#newInvite'),'Invitation created. Copy this private link and send it to the guest: '+link);await loadGuests();
+ const link=location.origin+location.pathname+'?invite='+encodeURIComponent(token);setMsg($('#newInvite'),'Invitation created for '+f.get('invitee')+'. Link: '+link+' | Code: '+code);const shareText='Personal invitation link: '+link+'\nInvitation code: '+code+'\nKeep both for the wedding day.';const copy=document.createElement('button');copy.type='button';copy.className='btn';copy.textContent='Copy guest link + code';copy.onclick=async()=>{await navigator.clipboard.writeText(shareText);copy.textContent='Copied link + code';};$('#newInvite').append(document.createTextNode(' '),copy);await loadGuests();
 });
 $('#checkForm').addEventListener('submit',async e=>{
  e.preventDefault();const token=new FormData(e.currentTarget).get('token').trim();const {data,error}=await db.rpc('security_checkin',{invite_hash:token});
