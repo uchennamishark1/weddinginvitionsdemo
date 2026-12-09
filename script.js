@@ -18,7 +18,7 @@ $('#rsvpForm').addEventListener('submit',async e=>{
  if(!tokenFromUrl){setMsg($('#rsvpNote'),'This form requires your personal invitation link. Please open the link provided by the couple.');return;}
  const form=new FormData(e.currentTarget);const count=Number(form.get('guests'));const btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Sending…';
  try{
-  const {data,error}=await db.rpc('submit_rsvp',{invite_hash:await hashToken(tokenFromUrl),response_status:form.get('attendance'),party_size:count,contact_info:form.get('contact')||null});
+  const {data,error}=await db.rpc('submit_rsvp',{invite_hash:tokenFromUrl,response_status:form.get('attendance'),party_size:count,contact_info:form.get('contact')||null});
   if(error)throw error;
   $('#rsvpForm').hidden=true;$('#confirmation').style.display='block';
   setMsg($('#confirmText'),'Your response has been securely recorded.');setMsg($('#confirmCode'),'Please keep this personal invitation link for event-day check-in.');
@@ -48,13 +48,13 @@ async function loadGuests(){
  $('#guestList').querySelectorAll('[data-invite]').forEach(b=>b.addEventListener('click',async()=>{const inv=invs.find(i=>i.id===b.dataset.invite);const link=location.origin+location.pathname+'?invite='+encodeURIComponent(inv.invite_token_hash);await navigator.clipboard.writeText(link);b.textContent='Copied';}));
 }
 $('#inviteForm').addEventListener('submit',async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget);const raw=crypto.randomUUID()+crypto.randomUUID();const token=raw.replaceAll('-','');const hash=await hashToken(token);
+ e.preventDefault();const f=new FormData(e.currentTarget);const raw=crypto.randomUUID()+crypto.randomUUID();const token=raw.replaceAll('-','');const hash=token;
  const {error}=await db.from('invitations').insert({event_id:eventId,invite_token_hash:hash,invitee_name:f.get('invitee'),guest_limit:Number(f.get('limit'))});
  if(error){setMsg($('#newInvite'),error.message);return;}
  const link=location.origin+location.pathname+'?invite='+encodeURIComponent(token);setMsg($('#newInvite'),'Invitation created. Copy this private link and send it to the guest: '+link);await loadGuests();
 });
 $('#checkForm').addEventListener('submit',async e=>{
- e.preventDefault();const token=new FormData(e.currentTarget).get('token').trim();const {data,error}=await db.rpc('security_checkin',{invite_hash:await hashToken(token)});
+ e.preventDefault();const token=new FormData(e.currentTarget).get('token').trim();const {data,error}=await db.rpc('security_checkin',{invite_hash:token});
  if(error){setMsg($('#checkResult'),error.message);return;}
  if(data?.ok)setMsg($('#checkResult'),'Checked in: '+data.invitee+' · party of '+data.guest_count+'.');
  else setMsg($('#checkResult'),data?.reason==='already_checked_in'?'This invitation has already been checked in.':data?.reason==='not_confirmed'?'This guest has not confirmed attendance.':'Invitation not found.');
