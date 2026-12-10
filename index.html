@@ -9,6 +9,29 @@
 <script src="qrcode.min.js"></script><script src="supabase-config.js"></script>
 <script>
 (function(){
+  var curtain=document.getElementById('curtainScreen');
+  var button=document.getElementById('openCurtain');
+  var opened=false;
+  function openCurtain(){
+    if(opened)return;
+    opened=true;
+    document.body.classList.add('curtain-opening');
+    window.setTimeout(function(){
+      curtain.hidden=true;
+      document.getElementById('codeGate').hidden=false;
+      document.body.classList.remove('entrance-locked');
+      var input=document.querySelector('#codeForm input[name="code"]');
+      if(input)input.focus({preventScroll:true});
+    },980);
+  }
+  if(button){button.addEventListener('click',openCurtain);window.__curtainWired=true;}
+  if(curtain)curtain.addEventListener('click',function(e){
+    if(e.target===curtain||e.target.classList.contains('curtain-panel'))openCurtain();
+  });
+})();
+</script>
+<script>
+(function(){
   var message=document.getElementById('codeMessage');
   if(message) message.textContent='Preparing your private invitation…';
   var sources=[
