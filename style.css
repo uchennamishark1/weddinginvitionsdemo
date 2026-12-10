@@ -46,7 +46,7 @@
 .door-scene h1{color:#49313a}
 .door-scene .form{max-width:390px}
 .door-foot{margin:20px 0 0!important;font-size:9px!important;letter-spacing:.18em;text-transform:uppercase;color:#9b815e!important}
-.door-scene.doors-opening{animation:doorReveal .85s cubic-bezier(.2,.7,.2,1) both}
+.door-scene.doors-opening{animation:none}
 @keyframes doorReveal{0%{transform:perspective(900px) rotateY(0);opacity:1}55%{transform:perspective(900px) rotateY(-8deg);opacity:.7}100%{transform:perspective(900px) rotateY(-88deg);opacity:0}}
 #invite{animation:inviteAppear .65s ease both}
 @keyframes inviteAppear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
@@ -56,10 +56,13 @@
 
 /* Paired invitation doors: the two panels part after a valid code */
 .door-scene{isolation:isolate}
-.door-scene:before,.door-scene:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#e9d8b9,#fff8e9 22%,#e8d5b1 92%,#c7a875);border:1px solid #c6a76f;box-shadow:inset 0 0 0 7px #f7ecd7,inset 0 0 0 8px #c9ab73;transition:transform .78s cubic-bezier(.72,0,.18,1);pointer-events:none}
+.door-scene:before,.door-scene:after{content:"";position:absolute;z-index:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#e9d8b9,#fff8e9 22%,#e8d5b1 92%,#c7a875);border:1px solid #c6a76f;box-shadow:inset 0 0 0 7px #f7ecd7,inset 0 0 0 8px #c9ab73;transition:transform .78s cubic-bezier(.72,0,.18,1);pointer-events:none}
 .door-scene:before{left:0;transform-origin:left center;border-right:2px solid #b89559}
 .door-scene:after{right:0;transform-origin:right center;border-left:2px solid #b89559}
 .door-scene>*{position:relative;z-index:1}
 .door-scene.doors-opening:before{transform:translateX(-102%) perspective(600px) rotateY(12deg)}
 .door-scene.doors-opening:after{transform:translateX(102%) perspective(600px) rotateY(-12deg)}
 @media(prefers-reduced-motion:reduce){.door-scene:before,.door-scene:after{transition:none!important}}
+
+/* Keep the code form above the decorative doors. */
+.door-scene{isolation:isolate;position:relative}.door-scene:before,.door-scene:after{z-index:0!important}.door-scene>*{position:relative;z-index:2!important}.door-scene.doors-opening{animation:none!important}
