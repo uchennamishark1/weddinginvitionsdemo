@@ -60,7 +60,7 @@
     started=true;
     try{
 
-const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);\n
+const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);
 let ownerEmail='';
 function say(id,msg){$(id).textContent=msg}
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
