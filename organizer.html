@@ -37,8 +37,15 @@
  <section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2>My events</h2><button class="btn secondary" id="refresh" type="button">Refresh</button></div><div id="eventList" class="events"></div></section>
  <section class="panel hidden" id="detailPanel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><h2 id="detailTitle">Guest list</h2><p class="muted">Private guest and invitation records for this event.</p></div><button class="btn ghost" id="closeDetails" type="button">Close</button></div><div id="guestRows" class="tablewrap"></div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script src="supabase-config.js"></script>
 <script>
+(function(){
+  var started=false;
+  function startApp(){
+    if(started)return;
+    started=true;
+    try{
+
 const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);
 function say(id,msg){$(id).textContent=msg}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -66,5 +73,40 @@ $('#guestRows').onclick=async e=>{const s=e.target.closest('[data-sent]');if(s){
 $('#closeDetails').onclick=()=>$('#detailPanel').classList.add('hidden');$('#refresh').onclick=()=>loadEvents().catch(e=>say('#createStatus',e.message));
 $('#logout').onclick=async()=>{await db.auth.signOut();$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');say('#authStatus','You have signed out.')};
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{await enterApp()}catch(e){await db.auth.signOut();say('#authStatus','Please sign in again. '+e.message)}}})();
+
+    }catch(error){
+      console.error('Application startup failed:',error);
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The board could not finish loading. Please refresh and try again.';
+    }
+  }
+  function loadSource(index){
+    var sources=[
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    if(index>=sources.length){
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The secure connection library could not load. Check your internet connection and refresh.';
+      return;
+    }
+    var script=document.createElement('script');
+    var timer=setTimeout(function(){
+      script.onload=null;script.onerror=null;
+      if(script.parentNode)script.parentNode.removeChild(script);
+      loadSource(index+1);
+    },9000);
+    script.src=sources[index];
+    script.onload=function(){
+      clearTimeout(timer);
+      if(window.supabase&&window.supabase.createClient)startApp();
+      else loadSource(index+1);
+    };
+    script.onerror=function(){clearTimeout(timer);loadSource(index+1);};
+    document.head.appendChild(script);
+  }
+  if(window.supabase&&window.supabase.createClient)startApp();
+  else loadSource(0);
+})();
 </script>
 </body></html>
