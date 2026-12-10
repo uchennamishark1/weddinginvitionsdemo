@@ -46,7 +46,7 @@
  <div class="field"><label>Assign event</label><select name="event_id" required><option value="">Choose an event</option></select></div>
  
  </div><button class="btn" id="plannerSave">Create planner access / Save changes</button><p class="status" id="plannerStatus" role="status"></p></form>
- <p class="note">If the same planner is already assigned, saving a new password resets it. Reassigning them moves their access to the selected event.</p><p class="note">Planner sign-in page: <a href="/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b" target="_blank" rel="noopener">Open planner board</a>. Give this link, their email and password to the planner.</p></div>
+ <p class="note">If the same planner is already assigned, saving a new password resets it. Reassigning them moves their access to the selected event.</p><p class="note">Planner sign-in page: <a href="/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b" target="_blank" rel="noopener">Open planner board</a>. Give this link to the planner. They sign in using their assigned email.</p></div>
  <div class="panel"><div class="panelhead"><div><h2>Assigned planners</h2><p class="muted">Manage who can access each event.</p></div><button class="btn secondary" id="refreshPlanners" type="button">Refresh</button></div><div id="plannerList">Loading…</div></div>
  </section>
 
@@ -120,15 +120,17 @@ async function loadPlanners(){
  $('#plannerList').innerHTML=rows.length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Planner</th><th>Assigned event</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(p=>'<tr style="border-top:1px solid var(--line)"><td style="padding:10px">'+escapeHtml(p.email)+'</td><td>'+escapeHtml(p.event_title)+'</td><td>'+(p.is_active?'Active':'Revoked')+'</td><td><button class="btn secondary" data-reset-planner="'+escapeHtml(p.email)+'" data-event="'+p.event_id+'">Resend sign-in link</button> '+(p.is_active?'<button class="btn danger" data-revoke-planner="'+p.user_id+'">Revoke</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No planners assigned yet.</p>';
 }
 $('#plannerForm').onsubmit=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),b=$('#plannerSave');
- b.disabled=true;b.textContent='Saving planner access…';
+ e.preventDefault();const f=new FormData(e.currentTarget),b=$('#plannerSave'),email=String(f.get('email')).trim().toLowerCase();
+ b.disabled=true;b.textContent='Assigning planner…';
  try{
-  const {data,error}=await db.functions.invoke('manage-event-planner',{body:{email:f.get('email'),password:f.get('password'),event_id:f.get('event_id')}});
+  const {data,error}=await db.functions.invoke('manage-event-planner',{body:{email,event_id:f.get('event_id')}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  say('#plannerStatus','Planner access saved for '+data.email+'. No email or notification was sent. Give the planner their email and password yourself.');
-  e.currentTarget.elements.password.value='';await loadPlanners();
- }catch(err){say('#plannerStatus',err.message||'Could not save planner access.')}
- finally{b.disabled=false;b.textContent='Create planner access / Save changes'}
+  const {error:mailError}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+'/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b'}});
+  if(mailError)throw mailError;
+  say('#plannerStatus','Planner access assigned to '+data.email+'. A secure sign-in link has been emailed to them.');
+  await loadPlanners();
+ }catch(err){say('#plannerStatus',err.message||'Could not assign planner access.')}
+ finally{b.disabled=false;b.textContent='Assign planner and email sign-in link'}
 };
 $('#refreshPlanners').onclick=loadPlanners;
 $('#plannerList').addEventListener('click',async e=>{
