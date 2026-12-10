@@ -71,7 +71,7 @@ async function loadEventEditor(id){
  const ev=data.event||{},f=$('#editForm');editingEventId=id;editingImages=Array.isArray(ev.image_urls)?ev.image_urls:[];
  f.elements.title.value=ev.title||'';f.elements.couple.value=ev.couple_names||'';f.elements.date.value=ev.event_date||'';
  f.elements.time.value=ev.start_time||'';f.elements.venue.value=ev.venue||'';f.elements.address.value=ev.address||'';
- f.elements.deadline.value=ev.rsvp_deadline||'';f.elements.description.value=ev.description||'';f.elements.photos.value='';f.elements.managerEmail.value=(data.manager&&data.manager.email)||'';f.elements.managerPassword.value='';
+ f.elements.deadline.value=ev.rsvp_deadline||'';f.elements.description.value=ev.description||'';f.elements.photos.value='';f.elements.managerEmail.value=(data.manager&&data.manager.email)||'';f.elements.managerPassword.value='';f.elements.securityCode.value='';
  say('#editPhotoNote',editingImages.length+' existing photo(s) will be kept unless you select replacements.');
  say('#editStatus','');box.scrollIntoView({behavior:'smooth',block:'start'});
 }
