@@ -49,7 +49,7 @@
 
 const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);let currentEvent=null;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function say(id,msg){$(id).textContent=msg}
+function say(id,msg){const node=$(id);if(node)node.textContent=msg}
 function dateValue(v){return v?String(v).slice(0,10):''}
 function fillEditor(ev){
  const f=$('#eventEditor');
@@ -101,7 +101,6 @@ async function openBoard(){
  const ev=detailError?{}:data.event,tickets=data.tickets||[];currentEvent=ev;fillEditor(ev);
  $('#eventTitle').textContent=ev.title||currentEvent.title;
  $('#eventMeta').textContent=[ev.couple_names,ev.event_date,ev.venue,ev.address].filter(Boolean).join(' · ');
- $('#eventInfo').textContent=[ev.description,ev.start_time?'Start: '+ev.start_time:'',ev.rsvp_deadline?'RSVP by: '+ev.rsvp_deadline:''].filter(Boolean).join(' — ')||'Event details have not been added yet.';
  $('#tickets').textContent=tickets.length;$('#sent').textContent=tickets.filter(t=>t.sent_at).length;
  $('#attending').textContent=tickets.filter(t=>t.rsvp_status==='attending').length;$('#checked').textContent=tickets.filter(t=>t.checked_in_at).length;
  $('#guestRows').innerHTML=tickets.length?'<table><thead><tr><th>Guest / code</th><th>RSVP</th><th>Check-in</th><th>Invitation</th><th>Action</th></tr></thead><tbody>'+tickets.map(t=>'<tr><td><b>'+esc(t.invitee_name)+'</b><br>'+esc(t.invite_code)+'</td><td>'+esc(t.rsvp_status||'Pending')+'</td><td>'+(t.checked_in_at?'Checked in':'—')+'</td><td>'+(t.sent_at?'Marked sent':'Not sent')+'</td><td><button class="btn secondary" data-copy="'+esc(t.link)+'" data-code="'+esc(t.invite_code)+'" data-title="'+esc(ev.title)+'">Copy invite</button> '+(!t.sent_at?'<button class="btn" data-sent="'+t.id+'">Mark sent</button>':'')+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No guest tickets have been created for this event yet. Ask the platform owner to generate the individual tickets.</p>';
