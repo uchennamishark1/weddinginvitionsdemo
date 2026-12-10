@@ -12,7 +12,14 @@
 <section class="panel"><h2>Event information</h2><p id="eventInfo" class="muted"></p><p class="muted">For event changes, guest information and invitation tracking, use this workspace. Your access is limited to this assigned event.</p></section>
 <section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><h2>Guest tickets</h2><p class="muted">One invitation per individual guest.</p></div><button class="btn secondary" id="refresh">Refresh</button></div><div id="guestRows" class="tablewrap">Loading…</div></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script>
+<script src="supabase-config.js"></script><script>
+(function(){
+  var started=false;
+  function startApp(){
+    if(started)return;
+    started=true;
+    try{
+
 const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);let currentEvent=null;
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function say(id,msg){$(id).textContent=msg}
@@ -34,4 +41,39 @@ $('#guestRows').addEventListener('click',async e=>{const sent=e.target.closest('
 $('#refresh').onclick=async()=>{try{await openBoard()}catch(err){say('#guestRows',err.message)}};
 $('#logout').onclick=async()=>{await db.auth.signOut();currentEvent=null;$('#app').classList.add('hidden');$('#login').classList.remove('hidden');$('#loginForm').reset();say('#loginStatus','Signed out.')};
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{const {error}=await db.rpc('planner_begin_login');if(error)throw error;await openBoard()}catch(err){await db.auth.signOut();say('#loginStatus','This email is not assigned to an active event. Ask the owner to add it.')}}})();
+
+    }catch(error){
+      console.error('Application startup failed:',error);
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The board could not finish loading. Please refresh and try again.';
+    }
+  }
+  function loadSource(index){
+    var sources=[
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    if(index>=sources.length){
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The secure connection library could not load. Check your internet connection and refresh.';
+      return;
+    }
+    var script=document.createElement('script');
+    var timer=setTimeout(function(){
+      script.onload=null;script.onerror=null;
+      if(script.parentNode)script.parentNode.removeChild(script);
+      loadSource(index+1);
+    },9000);
+    script.src=sources[index];
+    script.onload=function(){
+      clearTimeout(timer);
+      if(window.supabase&&window.supabase.createClient)startApp();
+      else loadSource(index+1);
+    };
+    script.onerror=function(){clearTimeout(timer);loadSource(index+1);};
+    document.head.appendChild(script);
+  }
+  if(window.supabase&&window.supabase.createClient)startApp();
+  else loadSource(0);
+})();
 </script></body></html>
