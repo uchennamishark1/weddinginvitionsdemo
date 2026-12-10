@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f6f3ee">
+<title>Organiser Workspace · Invitations</title>
+<style>
+:root{--bg:#f6f3ee;--paper:#fff;--ink:#252b27;--muted:#747d75;--line:#e7e5de;--green:#365d4b;--soft:#e9f0eb;--red:#a44d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea{font:inherit}.top{padding:17px 22px;background:#fff;border-bottom:1px solid var(--line);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}.top span{color:var(--green)}.wrap{max-width:1080px;margin:28px auto;padding:0 18px}.panel,.login,.metric,.event{background:#fff;border:1px solid var(--line);border-radius:14px;padding:21px}.login{max-width:430px;margin:8vh auto}.hidden{display:none!important}.muted{color:var(--muted);line-height:1.6}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;font-weight:650}.field input,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}.btn{background:var(--green);color:#fff;border:0;border-radius:8px;padding:11px 15px;font-weight:650;cursor:pointer}.btn:disabled{opacity:.55}.secondary{background:#edf1ed;color:var(--green)}.ghost{background:#fff;color:var(--muted);border:1px solid var(--line)}.wide{width:100%}.status{min-height:20px;color:var(--muted);font-size:12px}.tabs{display:flex;gap:8px;margin:15px 0}.tab{padding:9px 13px;border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--muted)}.tab.active{background:var(--green);color:#fff}.heading{display:flex;justify-content:space-between;gap:16px;align-items:center;margin:26px 0}.heading h1{font:500 34px Georgia,serif;margin:6px 0}.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--green);font-weight:800}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:5px}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.event h3{font:500 22px Georgia,serif;margin:0 0 6px}.event p{color:var(--muted);line-height:1.5}.event-actions{display:flex;gap:8px;flex-wrap:wrap}.event-actions button{font-size:12px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}.pill{display:inline-block;padding:5px 9px;border-radius:30px;background:var(--soft);color:var(--green);font-size:10px;font-weight:800;text-transform:uppercase}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.span2{grid-column:1/-1}.panel{margin:16px 0}.panel h2{font:500 24px Georgia,serif;margin:0 0 7px}.link{color:var(--green);word-break:break-all}@media(max-width:680px){.wrap{padding:0 14px}.grid{grid-template-columns:repeat(2,1fr)}.events,.formgrid{grid-template-columns:1fr}.span2{grid-column:auto}.heading{display:block}.heading .btn{margin-top:10px}.login{margin:5vh 14px;padding:20px}}
+</style>
+</head>
+<body>
+<header class="top">✦ <span>Organiser</span> Workspace</header>
+<section id="auth" class="login">
+ <div class="eyebrow">Your own private workspace</div><h1 style="font:500 32px Georgia,serif;margin:8px 0">Welcome.</h1>
+ <p class="muted">Create your own organiser account or sign in. Verify your email before creating events. Your events and guest lists are private to your account.</p>
+ <div class="tabs"><button class="tab active" id="showLogin" type="button">Sign in</button><button class="tab" id="showSignup" type="button">Create account</button></div>
+ <form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label>Password</label><input name="password" type="password" autocomplete="current-password" required></div><button class="btn wide" id="loginBtn">Sign in</button></form>
+ <form id="signupForm" class="hidden"><div class="field"><label>Your name</label><input name="name" autocomplete="name" required placeholder="Your name"></div><div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label>Create password</label><input name="password" type="password" minlength="10" autocomplete="new-password" required placeholder="At least 10 characters"></div><button class="btn wide" id="signupBtn">Create organiser account</button></form>
+ <p id="authStatus" class="status" role="status"></p>
+</section>
+<main id="app" class="wrap hidden">
+ <div class="heading"><div><div class="eyebrow">Private organiser dashboard</div><h1>Your events</h1><p class="muted">Only events owned by your signed-in account appear here.</p></div><button class="btn secondary" id="logout">Sign out</button></div>
+ <div class="grid"><div class="metric"><small>Your events</small><strong id="eventCount">0</strong></div><div class="metric"><small>Individual invitations</small><strong id="ticketCount">0</strong></div><div class="metric"><small>Invitations sent</small><strong id="sentCount">0</strong></div></div>
+ <section class="panel"><h2>Create an event</h2><p class="muted">Each event and its tickets will belong to your account.</p>
+ <form id="createForm"><div class="formgrid">
+  <div class="field"><label>Event title</label><input name="title" required placeholder="Wedding celebration"></div>
+  <div class="field"><label>Names / hosts</label><input name="couple" required></div>
+  <div class="field"><label>Event date</label><input name="date" type="date" required></div>
+  <div class="field"><label>Start time</label><input name="time" placeholder="e.g. 2:00 PM"></div>
+  <div class="field"><label>Venue</label><input name="venue" required></div>
+  <div class="field"><label>Address</label><input name="address"></div>
+  <div class="field"><label>RSVP deadline</label><input name="deadline" type="date"></div>
+  <div class="field"><label>Individual tickets</label><input name="count" type="number" min="1" max="500" value="100" required></div>
+  <div class="field span2"><label>Event details</label><textarea name="description" rows="3"></textarea></div>
+ </div><button class="btn" id="createBtn">Create event and tickets</button><p class="status" id="createStatus" role="status"></p></form></section>
+ <section class="panel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><h2>My events</h2><button class="btn secondary" id="refresh" type="button">Refresh</button></div><div id="eventList" class="events"></div></section>
+ <section class="panel hidden" id="detailPanel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><h2 id="detailTitle">Guest list</h2><p class="muted">Private guest and invitation records for this event.</p></div><button class="btn ghost" id="closeDetails" type="button">Close</button></div><div id="guestRows" class="tablewrap"></div></section>
+</main>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+  var started=false;
+  function startApp(){
+    if(started)return;
+    started=true;
+    try{
+
+const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);
+function say(id,msg){$(id).textContent=msg}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showAuth(mode){const login=mode==='login';$('#loginForm').classList.toggle('hidden',!login);$('#signupForm').classList.toggle('hidden',login);$('#showLogin').classList.toggle('active',login);$('#showSignup').classList.toggle('active',!login);say('#authStatus','')}
+$('#showLogin').onclick=()=>showAuth('login');$('#showSignup').onclick=()=>showAuth('signup');
+async function loadEvents(){
+ const {data,error}=await db.rpc('organizer_event_overview');if(error)throw error;
+ const events=Array.isArray(data)?data:[];$('#eventCount').textContent=events.length;
+ $('#ticketCount').textContent=events.reduce((n,e)=>n+Number(e.invitation_count||0),0);
+ $('#sentCount').textContent=events.reduce((n,e)=>n+Number(e.sent_count||0),0);
+ $('#eventList').innerHTML=events.length?events.map(e=>'<article class="event"><span class="pill">'+esc(e.status||'active')+'</span><h3>'+esc(e.title)+'</h3><p>'+esc([e.couple_names,e.event_date,e.venue].filter(Boolean).join(' · '))+'</p><p>'+Number(e.invitation_count||0)+' tickets · '+Number(e.sent_count||0)+' marked sent</p><div class="event-actions"><button class="btn" data-open="'+esc(e.id)+'">Open guest list</button></div></article>').join(''):'<p class="muted">You have not created an event yet.</p>';
+}
+async function openDetails(id){
+ const {data,error}=await db.rpc('organizer_event_details',{p_event_id:id});if(error)throw error;
+ const e=data.event,t=data.tickets||[];$('#detailTitle').textContent=e.title+' · Guest list';
+ $('#guestRows').innerHTML=t.length?'<table><thead><tr><th>Guest</th><th>Code</th><th>RSVP</th><th>Sent</th><th>Action</th></tr></thead><tbody>'+t.map(x=>'<tr><td>'+esc(x.invitee_name)+'</td><td>'+esc(x.invite_code)+'</td><td>'+esc(x.rsvp_status||'Pending')+'</td><td>'+(x.sent_at?'Yes':'No')+'</td><td><button class="btn secondary" data-copy="'+esc(x.link)+'" data-code="'+esc(x.invite_code)+'" data-title="'+esc(e.title)+'">Copy invite</button> '+(!x.sent_at?'<button class="btn" data-sent="'+esc(x.id)+'">Mark sent</button>':'')+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No tickets have been generated.</p>';
+ $('#detailPanel').classList.remove('hidden');$('#detailPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function enterApp(){const {data:{user},error}=await db.auth.getUser();if(error||!user)throw error||new Error('Please sign in again.');if(!user.email_confirmed_at)throw new Error('Please verify your email before continuing.');$('#auth').classList.add('hidden');$('#app').classList.remove('hidden');await loadEvents()}
+$('#signupForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),b=$('#signupBtn');b.disabled=true;b.textContent='Creating account…';try{const {data,error}=await db.auth.signUp({email:String(f.get('email')).trim().toLowerCase(),password:String(f.get('password')) ,options:{data:{full_name:String(f.get('name')).trim()},emailRedirectTo:'https://wedding-invitations-git-builder-board-foundation-kelly-5e25.vercel.app/organizer.html'}});if(error)throw error;if(data.session){say('#authStatus','Account created. Your email is verified; you can sign in now.');showAuth('login')}else{say('#authStatus','Account created. Check your email and click the verification link, then return here to sign in.')}}catch(err){say('#authStatus',err.message||'Could not create account.')}finally{b.disabled=false;b.textContent='Create organiser account'}};
+$('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),b=$('#loginBtn');b.disabled=true;b.textContent='Signing in…';try{const {error}=await db.auth.signInWithPassword({email:String(f.get('email')).trim().toLowerCase(),password:String(f.get('password'))});if(error)throw error;await enterApp()}catch(err){await db.auth.signOut();say('#authStatus',err.message||'Could not sign in.')}finally{b.disabled=false;b.textContent='Sign in'}};
+$('#createForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),b=$('#createBtn');b.disabled=true;b.textContent='Creating…';say('#createStatus','Generating private invitation tickets…');try{const {data,error}=await db.rpc('organizer_create_event',{p_title:String(f.get('title')),p_couple_names:String(f.get('couple')),p_event_date:String(f.get('date')),p_venue:String(f.get('venue')),p_address:String(f.get('address')||''),p_start_time:String(f.get('time')||''),p_rsvp_deadline:f.get('deadline')||null,p_description:String(f.get('description')||''),p_image_urls:[],p_ticket_count:Number(f.get('count'))});if(error)throw error;form.reset();say('#createStatus','Event created with '+(data.tickets||[]).length+' individual tickets.');await loadEvents()}catch(err){say('#createStatus',err.message||'Could not create event.')}finally{b.disabled=false;b.textContent='Create event and tickets'}};
+$('#eventList').onclick=async e=>{const b=e.target.closest('[data-open]');if(!b)return;b.disabled=true;try{await openDetails(b.dataset.open)}catch(err){alert(err.message||'Could not open event')}finally{b.disabled=false}};
+$('#guestRows').onclick=async e=>{const s=e.target.closest('[data-sent]');if(s){s.disabled=true;try{const {error}=await db.rpc('organizer_mark_invitation_sent',{p_invitation_id:s.dataset.sent});if(error)throw error;const active=$('#detailTitle').textContent;await loadEvents();const {data}=await db.rpc('organizer_event_overview');const ev=(data||[]).find(x=>active.startsWith(x.title));if(ev)await openDetails(ev.id)}catch(err){alert(err.message||'Could not update invitation')}return}const c=e.target.closest('[data-copy]');if(c){const msg='You are invited to '+c.dataset.title+'!\nYour personal invitation code: '+c.dataset.code+'\nOpen your invitation: '+new URL(c.dataset.copy,location.origin).href;try{await navigator.clipboard.writeText(msg);c.textContent='Copied'}catch{prompt('Copy invitation',msg)}}};
+$('#closeDetails').onclick=()=>$('#detailPanel').classList.add('hidden');$('#refresh').onclick=()=>loadEvents().catch(e=>say('#createStatus',e.message));
+$('#logout').onclick=async()=>{await db.auth.signOut();$('#app').classList.add('hidden');$('#auth').classList.remove('hidden');say('#authStatus','You have signed out.')};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{await enterApp()}catch(e){await db.auth.signOut();say('#authStatus','Please sign in again. '+e.message)}}})();
+
+    }catch(error){
+      console.error('Application startup failed:',error);
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The board could not finish loading. Please refresh and try again.';
+    }
+  }
+  function loadSource(index){
+    var sources=[
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    if(index>=sources.length){
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The secure connection library could not load. Check your internet connection and refresh.';
+      return;
+    }
+    var script=document.createElement('script');
+    var timer=setTimeout(function(){
+      script.onload=null;script.onerror=null;
+      if(script.parentNode)script.parentNode.removeChild(script);
+      loadSource(index+1);
+    },9000);
+    script.src=sources[index];
+    script.onload=function(){
+      clearTimeout(timer);
+      if(window.supabase&&window.supabase.createClient)startApp();
+      else loadSource(index+1);
+    };
+    script.onerror=function(){clearTimeout(timer);loadSource(index+1);};
+    document.head.appendChild(script);
+  }
+  if(window.supabase&&window.supabase.createClient)startApp();
+  else loadSource(0);
+})();
+</script>
+</body></html>

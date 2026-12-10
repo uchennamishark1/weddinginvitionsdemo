@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f6f3ee"><title>Event Planner Board</title>
+<style>
+:root{--bg:#f6f3ee;--paper:#fff;--ink:#252b27;--muted:#747d75;--line:#e7e5de;--green:#365d4b;--soft:#e9f0eb;--red:#a44d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,-apple-system,Segoe UI,sans-serif}.top{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.brand{font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px}.brand span{color:var(--green)}.wrap{max-width:1100px;margin:28px auto;padding:0 18px}.login,.panel,.metric{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px}.login{max-width:420px;margin:9vh auto}.hidden{display:none!important}.muted{color:var(--muted);line-height:1.6}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;font-weight:650}.field input{width:100%;padding:13px;border:1px solid var(--line);border-radius:8px;font:inherit}.btn{background:var(--green);color:white;border:0;border-radius:8px;padding:11px 15px;font-weight:650;cursor:pointer}.btn:disabled{opacity:.6}.secondary{background:#edf1ed;color:var(--green)}.wide{width:100%}.status{min-height:20px;color:var(--muted);font-size:12px}.heading{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}.heading h1{font:500 34px Georgia,serif;margin:5px 0}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.metric small{color:var(--muted)}.metric strong{display:block;font-size:25px;margin-top:5px}.panel{margin:16px 0}.panel h2{font:500 24px Georgia,serif;margin:0 0 8px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);white-space:nowrap}.tag{font-size:10px;background:var(--soft);color:var(--green);border-radius:20px;padding:5px 8px;font-weight:700}@media(max-width:650px){.metrics{grid-template-columns:repeat(2,1fr)}.heading{display:block}.heading .btn{margin-top:10px}.top{padding:15px 18px}}
+</style></head><body>
+<header class="top"><div class="brand">✦ <span>Event</span> Planner Board</div><small>Private event workspace</small></header>
+<section id="login" class="login"><h1 style="font:500 32px Georgia,serif;margin:0 0 8px">Planner access</h1><p class="muted">Enter the email assigned by the platform owner. Your access is limited to that event.</p>
+<form id="loginForm"><div class="field"><label>Planner email</label><input name="email" type="email" autocomplete="email" required placeholder="The email assigned by the event owner"></div><button class="btn wide" id="loginBtn">Proceed</button></form><p id="loginStatus" class="status"></p></section>
+<main id="app" class="wrap hidden"><div class="heading"><div><div class="tag">Assigned event workspace</div><h1 id="eventTitle">Your event</h1><p id="eventMeta" class="muted"></p></div><button class="btn secondary" id="logout">Sign out</button></div>
+<div class="metrics"><div class="metric"><small>Individual tickets</small><strong id="tickets">—</strong></div><div class="metric"><small>Invitations marked sent</small><strong id="sent">—</strong></div><div class="metric"><small>Attending</small><strong id="attending">—</strong></div><div class="metric"><small>Checked in</small><strong id="checked">—</strong></div></div>
+<section class="panel"><h2>Event information</h2><p id="eventInfo" class="muted"></p><p class="muted">For event changes, guest information and invitation tracking, use this workspace. Your access is limited to this assigned event.</p></section>
+<section class="panel"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><h2>Guest tickets</h2><p class="muted">One invitation per individual guest.</p></div><button class="btn secondary" id="refresh">Refresh</button></div><div id="guestRows" class="tablewrap">Loading…</div></section>
+</main>
+<script src="supabase-config.js"></script><script>
+(function(){
+  var started=false;
+  function startApp(){
+    if(started)return;
+    started=true;
+    try{
+
+const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);let currentEvent=null;
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function say(id,msg){$(id).textContent=msg}
+async function openBoard(){
+ const {data:ctx,error}=await db.rpc('planner_event_context');if(error)throw error;
+ currentEvent=ctx.event;
+ const {data,error:detailError}=await db.rpc('planner_event_details');if(detailError)throw detailError;
+ const ev=detailError?{}:data.event,tickets=data.tickets||[];
+ $('#eventTitle').textContent=ev.title||currentEvent.title;
+ $('#eventMeta').textContent=[ev.couple_names,ev.event_date,ev.venue,ev.address].filter(Boolean).join(' · ');
+ $('#eventInfo').textContent=[ev.description,ev.start_time?'Start: '+ev.start_time:'',ev.rsvp_deadline?'RSVP by: '+ev.rsvp_deadline:''].filter(Boolean).join(' — ')||'Event details have not been added yet.';
+ $('#tickets').textContent=tickets.length;$('#sent').textContent=tickets.filter(t=>t.sent_at).length;
+ $('#attending').textContent=tickets.filter(t=>t.rsvp_status==='attending').length;$('#checked').textContent=tickets.filter(t=>t.checked_in_at).length;
+ $('#guestRows').innerHTML=tickets.length?'<table><thead><tr><th>Guest / code</th><th>RSVP</th><th>Check-in</th><th>Invitation</th><th>Action</th></tr></thead><tbody>'+tickets.map(t=>'<tr><td><b>'+esc(t.invitee_name)+'</b><br>'+esc(t.invite_code)+'</td><td>'+esc(t.rsvp_status||'Pending')+'</td><td>'+(t.checked_in_at?'Checked in':'—')+'</td><td>'+(t.sent_at?'Marked sent':'Not sent')+'</td><td><button class="btn secondary" data-copy="'+esc(t.link)+'" data-code="'+esc(t.invite_code)+'" data-title="'+esc(ev.title)+'">Copy invite</button> '+(!t.sent_at?'<button class="btn" data-sent="'+t.id+'">Mark sent</button>':'')+'</td></tr>').join('')+'</tbody></table>':'<p class="muted">No guest tickets have been created for this event yet. Ask the platform owner to generate the individual tickets.</p>';
+ $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+}
+$('#loginForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),b=$('#loginBtn'),email=String(f.get('email')).trim().toLowerCase();b.disabled=true;b.textContent='Checking access…';try{const {data,error}=await db.functions.invoke('temporary-email-access',{body:{email,board:'planner'}});if(error)throw error;if(data&&data.error)throw new Error(data.error);const {error:verifyError}=await db.auth.verifyOtp({token_hash:data.token_hash,type:'magiclink'});if(verifyError)throw verifyError;const {error:beginError}=await db.rpc('planner_begin_login');if(beginError)throw beginError;await openBoard();say('#loginStatus','')}catch(err){await db.auth.signOut();say('#loginStatus',err.message||'This email is not assigned to an active event.')}finally{b.disabled=false;b.textContent='Proceed'}};
+$('#guestRows').addEventListener('click',async e=>{const sent=e.target.closest('[data-sent]');if(sent){sent.disabled=true;try{const {error}=await db.rpc('planner_mark_invitation_sent',{p_invitation_id:sent.dataset.sent});if(error)throw error;await openBoard()}catch(err){alert(err.message||'Could not update invitation status.')}return}const copy=e.target.closest('[data-copy]');if(copy){const msg='You’re invited to '+copy.dataset.title+'!\n\nYour personal invitation code: '+copy.dataset.code+'\n\nOpen your invitation: '+new URL(copy.dataset.copy,location.origin).href;try{await navigator.clipboard.writeText(msg);copy.textContent='Copied'}catch{prompt('Copy invitation message',msg)}}});
+$('#refresh').onclick=async()=>{try{await openBoard()}catch(err){say('#guestRows',err.message)}};
+$('#logout').onclick=async()=>{await db.auth.signOut();currentEvent=null;$('#app').classList.add('hidden');$('#login').classList.remove('hidden');$('#loginForm').reset();say('#loginStatus','Signed out.')};
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session){try{const {error}=await db.rpc('planner_begin_login');if(error)throw error;await openBoard()}catch(err){await db.auth.signOut();say('#loginStatus','This email is not assigned to an active event. Ask the owner to add it.')}}})();
+
+    }catch(error){
+      console.error('Application startup failed:',error);
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The board could not finish loading. Please refresh and try again.';
+    }
+  }
+  function loadSource(index){
+    var sources=[
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    if(index>=sources.length){
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The secure connection library could not load. Check your internet connection and refresh.';
+      return;
+    }
+    var script=document.createElement('script');
+    var timer=setTimeout(function(){
+      script.onload=null;script.onerror=null;
+      if(script.parentNode)script.parentNode.removeChild(script);
+      loadSource(index+1);
+    },9000);
+    script.src=sources[index];
+    script.onload=function(){
+      clearTimeout(timer);
+      if(window.supabase&&window.supabase.createClient)startApp();
+      else loadSource(index+1);
+    };
+    script.onerror=function(){clearTimeout(timer);loadSource(index+1);};
+    document.head.appendChild(script);
+  }
+  if(window.supabase&&window.supabase.createClient)startApp();
+  else loadSource(0);
+})();
+</script></body></html>
