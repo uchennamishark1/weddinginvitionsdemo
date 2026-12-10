@@ -7,6 +7,10 @@
     {
       "source": "/staff-entry-4c91e2a7b6d8435f9a20c4e18d7b6f32",
       "destination": "/security.html"
+    },
+    {
+      "source": "/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b",
+      "destination": "/planner.html"
     }
   ],
   "headers": [
@@ -25,6 +29,19 @@
     },
     {
       "source": "/security.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/planner.html",
       "headers": [
         {
           "key": "X-Robots-Tag",
