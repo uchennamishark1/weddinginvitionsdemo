@@ -5,4 +5,37 @@
 <section class="code-gate" id="codeGate"><div class="eyebrow">A private invitation</div><h1>Enter your personal code</h1><p>Please enter the code sent to you by the couple to view your invitation.</p><form id="codeForm" class="form"><label>Personal invitation code<input name="code" required autocomplete="one-time-code" maxlength="32" placeholder="e.g. CE-123456"></label><button class="btn" type="submit">View my invitation</button><p id="codeMessage" role="status"></p></form></section><main id="invite" hidden><section class="hero"><div class="photo" id="heroPhoto" role="img" aria-label="Wedding photograph"></div><div class="copy"><div class="eyebrow">Together with our families</div><h1 id="coupleNames">A celebration of love</h1><p id="guestGreeting" class="invite"></p><div class="rule"></div><div class="date" id="eventDate"></div><p class="invite">With joyful hearts, we invite you to celebrate the beginning of our forever.</p><div class="details"><span id="venue"></span><br><span id="eventAddress" style="font-size:15px;color:var(--muted)"></span><br><span id="eventTime" style="font-size:15px;color:var(--muted)"></span></div><button class="btn" onclick="document.querySelector('#rsvp').scrollIntoView({behavior:'smooth'})">Kindly RSVP</button></div></section>
 <section class="section" id="rsvp"><div class="eyebrow">We hope you can join us</div><h2>Will you be there?</h2><p>Please reply by <span id="rsvpDeadline"></span>.</p><form class="form" id="rsvpForm"><label>Your name<input required name="name" autocomplete="name" id="rsvpName" readonly></label><label>Email or phone (optional)<input name="contact" placeholder="Contact details"></label><label>Will you attend?<select name="attendance" required><option value="">Choose your response</option><option value="attending">Joyfully accepts</option><option value="declined">Regretfully declines</option></select></label><label>Number of guests (including you)<select name="guests"><option>1</option><option>2</option><option>3</option><option>4</option></select></label><button class="btn" type="submit">Send RSVP</button><p class="note" id="rsvpNote">Please open your personal invitation link to respond.</p></form><div class="confirmation" id="confirmation"><h3>Thank you for replying!</h3><p id="confirmText"></p><p id="confirmCode"></p></div></section><section class="section ticket-section" id="guestTicket" hidden><div class="eyebrow">Your personal entry ticket</div><h2>Save your QR ticket</h2><p id="qrStatus" role="status">Your QR ticket will appear here.</p><div id="guestQr" class="ticket-qr"></div><p><span id="ticketCode"></span></p><button class="btn" id="saveQr" type="button" hidden>Save QR ticket image</button></section></main>
 <footer class="foot">MADE WITH LOVE · WEDDING INVITATION</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script><script src="qrcode.min.js" defer></script><script src="supabase-config.js" defer></script><script src="script.js" defer></script></body></html>
+<script src="qrcode.min.js"></script><script src="supabase-config.js"></script>
+<script>
+(function(){
+  var message=document.getElementById('codeMessage');
+  if(message) message.textContent='Preparing your private invitation…';
+  var sources=[
+    'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+    'https://unpkg.com/@supabase/supabase-js@2'
+  ];
+  var finished=false;
+  function showFailure(){
+    if(finished)return; finished=true;
+    if(message) message.textContent='The invitation service could not connect. Check your internet connection, then refresh this page. Your invitation has not been changed.';
+  }
+  function loadSource(index){
+    if(index>=sources.length){showFailure();return;}
+    var script=document.createElement('script');
+    var timer=setTimeout(function(){script.onerror=null;script.onload=null;script.parentNode&&script.parentNode.removeChild(script);loadSource(index+1);},12000);
+    script.src=sources[index];
+    script.onload=function(){
+      clearTimeout(timer);
+      if(!window.supabase||!window.supabase.createClient){loadSource(index+1);return;}
+      var app=document.createElement('script');
+      app.src='script.js';
+      app.onload=function(){finished=true;};
+      app.onerror=showFailure;
+      document.body.appendChild(app);
+    };
+    script.onerror=function(){clearTimeout(timer);loadSource(index+1);};
+    document.head.appendChild(script);
+  }
+  loadSource(0);
+})();
+</script></body></html>
