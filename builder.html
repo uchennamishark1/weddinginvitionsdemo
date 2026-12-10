@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f6f3ee">
+<title>Builder Board · Private Control Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f3ee;--paper:#fff;--ink:#252b27;--muted:#747d75;--line:#e7e5de;--green:#365d4b;--soft:#e9f0eb;--gold:#b38b55;--red:#a44d4d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{max-width:1240px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid var(--line);background:#fff}.brand{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12px}.brand span{color:var(--green)}.top small{color:var(--muted)}.login{max-width:440px;margin:9vh auto;background:#fff;padding:34px;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 45px #263b2a0b}.eyebrow{color:var(--green);font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}.login h1,.heading h1{font:500 38px 'Playfair Display',serif;margin:12px 0}.muted{color:var(--muted);line-height:1.6}.field{display:grid;gap:7px;margin:16px 0}.field label{font-size:12px;color:#59635c;font-weight:600}.field input,.field select,.field textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}.btn{border:0;border-radius:8px;background:var(--green);color:white;padding:12px 17px;font-weight:600}.btn:disabled{opacity:.55;cursor:wait}.btn.secondary{background:#edf1ed;color:var(--green)}.btn.danger{background:#f7eaea;color:var(--red)}.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}.wide{width:100%}.status{min-height:20px;color:var(--muted);font-size:12px;margin-top:12px}.hidden{display:none!important}.app{display:none}.heading{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin:28px 0}.heading h1{margin:5px 0}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.metric,.panel,.event{background:#fff;border:1px solid var(--line);border-radius:13px;padding:19px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:27px;margin-top:7px}.tabs{display:flex;gap:8px;margin:25px 0;flex-wrap:wrap}.tab{border:1px solid var(--line);background:#fff;color:var(--muted);padding:10px 14px;border-radius:8px}.tab.active{background:var(--green);color:#fff;border-color:var(--green)}.events{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.event h3{font:500 23px 'Playfair Display',serif;margin:0 0 5px}.event p{color:var(--muted);line-height:1.5}.pill{display:inline-block;border-radius:20px;padding:5px 9px;background:var(--soft);color:var(--green);font-size:10px;font-weight:700;text-transform:uppercase}.event-meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}.event-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.event-actions button{padding:9px 11px;font-size:12px}.create-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.span2{grid-column:1/-1}.panel h2{font:500 25px 'Playfair Display',serif;margin:0 0 7px}.panel{margin:18px 0}.panelhead{display:flex;justify-content:space-between;gap:12px;align-items:center}.note{font-size:11px;color:var(--muted)}.toast{padding:12px;background:#edf4ef;color:var(--green);border-radius:8px;margin:12px 0}.divider{height:1px;background:var(--line);margin:20px 0}
+@media(max-width:760px){.shell{padding:16px}.grid{grid-template-columns:repeat(2,1fr)}.events{grid-template-columns:1fr}.heading{display:block}.heading .btn{margin-top:12px}.login{margin:5vh 16px;padding:25px}.create-grid{grid-template-columns:1fr}.span2{grid-column:auto}.top{padding:14px 16px}}
+</style></head>
+<body>
+<header class="top"><div class="brand">✦ <span>Builder</span> Board</div><small>Private platform control centre</small></header>
+<section id="login" class="login">
+ <div class="eyebrow">Owner access</div><h1>Welcome.</h1>
+ <p class="muted">Enter your authorised owner email and proceed to your board.</p>
+ <form id="emailForm"><div class="field"><label for="email">Owner email</label><input id="email" type="email" autocomplete="email" required value="uchennamishark1@gmail.com"></div><button class="btn wide" id="sendLink">Proceed</button></form>
+ <p id="loginStatus" class="status" role="status"></p>
+</section>
+<main id="app" class="app"><div class="shell">
+ <div class="heading"><div><div class="eyebrow">Platform overview</div><h1>Your events, in one place.</h1><p class="muted">Create events, manage their lifecycle and keep track of invitation activity.</p></div><button class="btn" id="signOut">Lock Builder Board</button></div>
+ <div class="grid">
+  <div class="metric"><small>Total events</small><strong id="mEvents">—</strong></div><div class="metric"><small>Individual tickets</small><strong id="mTickets">—</strong></div><div class="metric"><small>Invitations marked sent</small><strong id="mSent">—</strong></div><div class="metric"><small>Checked in</small><strong id="mCheckins">—</strong></div>
+ </div>
+ <nav class="tabs"><button class="tab active" data-tab="events">Events</button><button class="tab" data-tab="create">Create event</button><button class="tab" data-tab="planners">Planner access</button></nav>
+ <section id="tab-events"><div class="panelhead"><div><h2>All events</h2><p class="muted">Draft, active, completed and archived events.</p></div><button class="btn secondary" id="refresh">Refresh</button></div><div id="eventList" class="events"></div><section id="eventEditor" class="panel hidden"><div class="panelhead"><div><h2>Edit event</h2><p class="muted">Update event details without changing existing individual tickets.</p></div><button class="btn ghost" id="closeEditor" type="button">Close</button></div><form id="editForm"><div class="create-grid"><div class="field"><label>Event title</label><input name="title" required></div><div class="field"><label>Names / hosts</label><input name="couple" required></div><div class="field"><label>Event date</label><input name="date" type="date" required></div><div class="field"><label>Start time</label><input name="time"></div><div class="field"><label>Venue</label><input name="venue" required></div><div class="field"><label>Full address</label><input name="address"></div><div class="field"><label>RSVP deadline</label><input name="deadline" type="date"></div><div class="field span2"><label>Event details, dress code and programme</label><textarea name="description" rows="4"></textarea></div><div class="field span2"><label>Replace event photos (up to 3)</label><input name="photos" type="file" accept="image/*" multiple><span class="note" id="editPhotoNote">Existing photos will be kept unless you select replacements.</span></div><div class="field span2"><label>Set / change event security code</label><input name="securityCode" type="password" minlength="8" maxlength="64" autocomplete="new-password" placeholder="At least 8 characters"><span class="note">Leave blank to keep the current code. Share this code only with the event security team.</span></div></div><button class="btn" id="saveEdit">Save event changes</button><p class="status" id="editStatus" role="status"></p></form></section><section id="guestManager" class="panel hidden"><div class="panelhead"><div><h2 id="guestTitle">Guest tickets</h2><p class="muted">Individual invitation records and sending status.</p></div><button class="btn ghost" id="closeGuests">Close</button></div><div id="guestRows"></div></section></section>
+ <section id="tab-create" class="hidden"><div class="panel"><h2>Create a new event</h2><p class="muted">Every generated ticket belongs to one individual guest. You can edit event details later.</p>
+ <form id="createForm"><div class="create-grid">
+  <div class="field"><label>Event title</label><input name="title" required placeholder="Wedding celebration"></div>
+  <div class="field"><label>Names / hosts</label><input name="couple" required placeholder="Names as they should appear"></div>
+  <div class="field"><label>Event date</label><input name="date" type="date" required></div>
+  <div class="field"><label>Start time</label><input name="time" placeholder="e.g. 2:00 PM"></div>
+  <div class="field"><label>Venue</label><input name="venue" required></div>
+  <div class="field"><label>Full address</label><input name="address" placeholder="Street, city, directions"></div>
+  <div class="field"><label>RSVP deadline</label><input name="deadline" type="date"></div>
+  <div class="field"><label>Individual tickets to generate</label><input name="count" type="number" min="1" max="500" value="100" required></div>
+  <div class="field span2"><label>Event details, dress code and programme</label><textarea name="description" rows="4"></textarea></div>
+  <div class="field span2"><label>Event photos (up to 3)</label><input name="photos" type="file" accept="image/*" multiple><span class="note">Images are resized before saving.</span></div>
+ </div><button class="btn" id="createBtn">Create event and generate tickets</button><p class="status" id="createStatus" role="status"></p></form></div></section>
+ <section id="tab-planners" class="hidden">
+ <div class="panel"><h2>Event planner access</h2><p class="muted">Enter the planner’s email and choose their event. They can access only the event assigned to that email.</p>
+ <form id="plannerForm"><div class="create-grid">
+ <div class="field"><label>Planner email</label><input name="email" type="email" required autocomplete="off" placeholder="planner@example.com"></div>
+ <div class="field"><label>Assign event</label><select name="event_id" required><option value="">Choose an event</option></select></div>
+ 
+ </div><button class="btn" id="plannerSave">Create planner access / Save changes</button><p class="status" id="plannerStatus" role="status"></p></form>
+ <p class="note">If the same planner is already assigned, saving a new password resets it. Reassigning them moves their access to the selected event.</p><p class="note">Planner sign-in page: <a href="/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b" target="_blank" rel="noopener">Open planner board</a>. Give this link to the planner. They sign in using their assigned email.</p></div>
+ <div class="panel"><div class="panelhead"><div><h2>Assigned planners</h2><p class="muted">Manage who can access each event.</p></div><button class="btn secondary" id="refreshPlanners" type="button">Refresh</button></div><div id="plannerList">Loading…</div></div>
+ </section>
+
+</div></main>
+<script src="supabase-config.js"></script>
+<script>
+(function(){
+  var started=false;
+  function startApp(){
+    if(started)return;
+    started=true;
+    try{
+
+const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);\n
+let ownerEmail='';
+function say(id,msg){$(id).textContent=msg}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showApp(email){ownerEmail=email;$('#login').classList.add('hidden');$('#app').style.display='block';loadOverview()}
+async function loadOverview(){say('#eventList','Loading events…');const {data,error}=await db.rpc('builder_event_overview');if(error){say('#eventList','Could not load events: '+error.message);return}const events=Array.isArray(data)?data:[];window.builderEvents=events;if(typeof loadPlannerEventOptions==='function')loadPlannerEventOptions();$('#mEvents').textContent=events.length;$('#mTickets').textContent=events.reduce((n,e)=>n+Number(e.invitation_count||0),0);$('#mSent').textContent=events.reduce((n,e)=>n+Number(e.sent_count||0),0);$('#mCheckins').textContent=events.reduce((n,e)=>n+Number(e.checked_in_count||0),0);$('#eventList').innerHTML=events.map(e=>'<article class="event"><div class="panelhead"><span class="pill">'+escapeHtml(e.status)+'</span><span class="note">'+escapeHtml(e.event_date)+'</span></div><h3>'+escapeHtml(e.title)+'</h3><p>'+escapeHtml(e.couple_names)+'<br>'+escapeHtml(e.venue)+'</p><div class="event-meta"><span>'+e.invitation_count+' tickets</span><span>'+e.sent_count+' marked sent</span><span>'+e.attending_count+' attending</span><span>'+e.declined_count+' declined</span><span>'+e.checked_in_count+' checked in</span></div><div class="event-actions">'+(e.status!=='active'?'<button class="btn secondary" data-status="active" data-id="'+e.id+'">Activate</button>':'<button class="btn secondary" data-status="completed" data-id="'+e.id+'">Mark completed</button>')+(e.status!=='archived'?'<button class="btn ghost" data-status="archived" data-id="'+e.id+'">Archive</button>':'<button class="btn ghost" data-status="draft" data-id="'+e.id+'">Restore as draft</button>')+'<button class="btn secondary" data-edit="'+e.id+'">Edit event</button><a class="btn secondary" style="text-decoration:none" target="_blank" rel="noopener" href="/staff-entry-4c91e2a7b6d8435f9a20c4e18d7b6f32?event='+e.id+'">Security board</a><button class="btn secondary" data-manage="'+e.id+'">Manage guests</button><button class="btn danger" data-delete="'+e.id+'" data-title="'+escapeHtml(e.title)+'">Delete event</button></div></article>').join('')||'<div class="panel">No events yet. Create your first event.</div>'}
+$('#emailForm').onsubmit=async e=>{e.preventDefault();const email=$('#email').value.trim().toLowerCase(),button=$('#sendLink');button.disabled=true;button.textContent='Checking access…';try{const {data,error}=await db.functions.invoke('temporary-email-access',{body:{email,board:'owner'}});if(error)throw error;if(data&&data.error)throw new Error(data.error);const {error:verifyError}=await db.auth.verifyOtp({token_hash:data.token_hash,type:'magiclink'});if(verifyError)throw verifyError;const {data:allowed,error:checkError}=await db.rpc('builder_is_owner');if(checkError||allowed!==true){await db.auth.signOut();throw new Error('This email is not authorised for the Main Admin Board.')}showApp(email);say('#loginStatus','')}catch(err){say('#loginStatus',err.message||'Could not open Builder Board.')}finally{button.disabled=false;button.textContent='Proceed'}};
+$('#signOut').onclick=async()=>{await db.auth.signOut();$('#app').style.display='none';$('#login').classList.remove('hidden');say('#loginStatus','Builder Board locked.')};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['events','create','planners'].forEach(t=>$('#tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='planners'){loadPlannerEventOptions();loadPlanners()}});
+$('#refresh').onclick=loadOverview;
+let editingEventId=null,editingImages=[];
+async function loadEventEditor(id){
+ const box=$('#eventEditor');box.classList.remove('hidden');say('#editStatus','Loading event…');
+ const {data,error}=await db.rpc('builder_event_details',{p_event_id:id});
+ if(error){say('#editStatus',error.message);return}
+ const ev=data.event||{},f=$('#editForm');editingEventId=id;editingImages=Array.isArray(ev.image_urls)?ev.image_urls:[];
+ f.elements.title.value=ev.title||'';f.elements.couple.value=ev.couple_names||'';f.elements.date.value=ev.event_date||'';
+ f.elements.time.value=ev.start_time||'';f.elements.venue.value=ev.venue||'';f.elements.address.value=ev.address||'';
+ f.elements.deadline.value=ev.rsvp_deadline||'';f.elements.description.value=ev.description||'';f.elements.photos.value='';
+ say('#editPhotoNote',editingImages.length+' existing photo(s) will be kept unless you select replacements.');
+ say('#editStatus','');box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#closeEditor').onclick=()=>$('#eventEditor').classList.add('hidden');
+$('#editForm').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),files=[...e.currentTarget.elements.photos.files];
+ if(files.length>3){say('#editStatus','Choose no more than three photos.');return}
+ const b=$('#saveEdit');b.disabled=true;b.textContent='Saving…';
+ try{
+  const images=files.length?await Promise.all(files.map(photoData)):editingImages;
+  const {error}=await db.rpc('builder_update_event',{
+   p_event_id:editingEventId,p_title:f.get('title'),p_couple_names:f.get('couple'),
+   p_event_date:f.get('date'),p_venue:f.get('venue'),p_address:f.get('address'),
+   p_start_time:f.get('time'),p_rsvp_deadline:f.get('deadline')||null,
+   p_description:f.get('description'),p_image_urls:images
+  });
+  if(error)throw error;
+  const securityCode=String(f.get('securityCode')||'').trim();
+  if(securityCode){const {error:securityError}=await db.rpc('builder_set_security_code',{p_event_id:editingEventId,p_security_code:securityCode});if(securityError)throw new Error('Event details saved, but security code was not updated: '+securityError.message);}
+  say('#editStatus','Event details updated. Existing individual tickets were left unchanged.'+(securityCode?' Security code updated.':''));
+
+  await loadOverview();$('#eventEditor').classList.add('hidden');
+ }catch(err){say('#editStatus',err.message||'Could not save event changes.')}
+ finally{b.disabled=false;b.textContent='Save event changes'}
+};
+async function loadGuests(id){const box=$('#guestManager');box.classList.remove('hidden');say('#guestRows','Loading guest tickets…');const {data,error}=await db.rpc('builder_event_details',{p_event_id:id});if(error){say('#guestRows',error.message);return}const ev=data.event,tickets=data.tickets||[];$('#guestTitle').textContent=ev.title+' · Guest tickets';$('#guestRows').innerHTML='<p class="event-meta">'+tickets.length+' individual tickets generated</p><div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Code / guest</th><th>RSVP</th><th>Check-in</th><th>Sending</th><th></th></tr></thead><tbody>'+tickets.map(t=>'<tr style="border-top:1px solid var(--line)"><td style="padding:10px"><b>'+escapeHtml(t.invite_code)+'</b><br>'+escapeHtml(t.invitee_name)+'</td><td>'+escapeHtml(t.rsvp_status||'Pending')+'</td><td>'+(t.checked_in_at?'Checked in':'—')+'</td><td>'+(t.sent_at?'Marked sent':'Not sent')+'</td><td style="padding:8px;white-space:nowrap"><button class="btn ghost" data-copy-link="'+escapeHtml(t.link)+'" data-code="'+escapeHtml(t.invite_code)+'" data-title="'+escapeHtml(ev.title)+'">Copy invite</button> '+(!t.sent_at?'<button class="btn secondary" data-mark-sent="'+t.id+'">Mark sent</button>':'')+'</td></tr>').join('')+'</tbody></table></div>'}
+$('#eventList').addEventListener('click',async e=>{const del=e.target.closest('[data-delete]');if(del){const typed=prompt('To permanently delete this event and all its tickets, RSVPs, check-ins and photos, type its exact title:');if(typed!==del.dataset.title)return;if(!confirm('This cannot be undone. Permanently delete '+typed+'?'))return;del.disabled=true;try{const {error}=await db.rpc('builder_delete_event',{p_event_id:del.dataset.delete,p_confirm_title:typed});if(error)throw error;$('#guestManager').classList.add('hidden');await loadOverview()}catch(err){alert(err.message||'Could not delete event.')}finally{del.disabled=false}return}const edit=e.target.closest('[data-edit]');if(edit){await loadEventEditor(edit.dataset.edit);return}const manage=e.target.closest('[data-manage]');if(manage){await loadGuests(manage.dataset.manage);return}const b=e.target.closest('[data-status]');if(!b)return;if(!confirm('Change this event to '+b.dataset.status+'?'))return;b.disabled=true;try{const {error}=await db.rpc('builder_set_event_status',{p_event_id:b.dataset.id,p_status:b.dataset.status});if(error)throw error;await loadOverview()}catch(err){alert(err.message||'Could not update event.')}finally{b.disabled=false}});
+$('#closeGuests').onclick=()=>$('#guestManager').classList.add('hidden');
+$('#guestRows').addEventListener('click',async e=>{const sent=e.target.closest('[data-mark-sent]');if(sent){sent.disabled=true;try{const {error}=await db.rpc('builder_mark_invitation_sent',{p_invitation_id:sent.dataset.markSent});if(error)throw error;await loadGuests(currentGuestEvent);await loadOverview()}catch(err){alert(err.message||'Could not mark sent.')}return}const copy=e.target.closest('[data-copy-link]');if(copy){const msg='You’re invited to '+copy.dataset.title+'!\\n\\nYour personal invitation code: '+copy.dataset.code+'\\n\\nOpen your invitation: '+new URL(copy.dataset.copyLink,location.origin).href;try{await navigator.clipboard.writeText(msg);copy.textContent='Copied'}catch{prompt('Copy invitation message',msg)}}});
+let currentGuestEvent=null;const originalLoadGuests=loadGuests;loadGuests=async id=>{currentGuestEvent=id;return originalLoadGuests(id)};
+function photoData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.72))};img.src=reader.result};reader.readAsDataURL(file)})}
+$('#createForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),files=[...e.currentTarget.elements.photos.files];if(files.length>3){say('#createStatus','Choose no more than three photos.');return}const b=$('#createBtn');b.disabled=true;b.textContent='Creating event…';try{const images=await Promise.all(files.map(photoData));const {data,error}=await db.rpc('builder_create_event',{p_title:f.get('title'),p_couple_names:f.get('couple'),p_event_date:f.get('date'),p_venue:f.get('venue'),p_address:f.get('address'),p_start_time:f.get('time'),p_rsvp_deadline:f.get('deadline')||null,p_description:f.get('description'),p_image_urls:images,p_ticket_count:Number(f.get('count'))});if(error)throw error;say('#createStatus','Event created. '+((data && data.tickets && data.tickets.length)||0)+' individual tickets generated.');e.currentTarget.reset();e.currentTarget.elements.count.value=100;await loadOverview();document.querySelector('[data-tab="events"]').click()}catch(err){say('#createStatus',err.message||'Could not create event.')}finally{b.disabled=false;b.textContent='Create event and generate tickets'}};
+
+async function loadPlannerEventOptions(){
+ const sel=$('#plannerForm').elements.event_id;
+ const current=sel.value;
+ const events=window.builderEvents||[];
+ sel.innerHTML='<option value="">Choose an event</option>'+events.map(e=>'<option value="'+e.id+'">'+escapeHtml(e.title)+' · '+escapeHtml(e.status)+'</option>').join('');
+ if(current)sel.value=current;
+}
+async function loadPlanners(){
+ say('#plannerList','Loading planners…');
+ const {data,error}=await db.rpc('builder_list_planners');
+ if(error){say('#plannerList','Could not load planners: '+error.message);return}
+ const rows=Array.isArray(data)?data:[];
+ $('#plannerList').innerHTML=rows.length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Planner</th><th>Assigned event</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(p=>'<tr style="border-top:1px solid var(--line)"><td style="padding:10px">'+escapeHtml(p.email)+'</td><td>'+escapeHtml(p.event_title)+'</td><td>'+(p.is_active?'Active':'Revoked')+'</td><td><button class="btn secondary" data-reset-planner="'+escapeHtml(p.email)+'" data-event="'+p.event_id+'">Reset access</button> '+(p.is_active?'<button class="btn danger" data-revoke-planner="'+p.user_id+'">Revoke</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No planners assigned yet.</p>';
+}
+$('#plannerForm').onsubmit=async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget),b=$('#plannerSave'),email=String(f.get('email')).trim().toLowerCase();
+ b.disabled=true;b.textContent='Assigning planner…';
+ try{
+  const {data,error}=await db.functions.invoke('manage-event-planner',{body:{email,event_id:f.get('event_id')}});
+  if(error)throw error;if((data && data.error))throw new Error(data.error);
+  say('#plannerStatus','Planner access assigned to '+data.email+'. They can now proceed with their assigned email. No email is sent.');
+  await loadPlanners();
+ }catch(err){say('#plannerStatus',err.message||'Could not assign planner access.')}
+ finally{b.disabled=false;b.textContent='Assign planner'}
+};
+$('#refreshPlanners').onclick=loadPlanners;
+$('#plannerList').addEventListener('click',async e=>{
+ const reset=e.target.closest('[data-reset-planner]');
+ if(reset){$('#plannerForm').elements.email.value=reset.dataset.resetPlanner;$('#plannerForm').elements.event_id.value=reset.dataset.event;$('#plannerForm').requestSubmit();return}
+ const revoke=e.target.closest('[data-revoke-planner]');
+ if(revoke){if(!confirm('Revoke this planner’s access immediately?'))return;revoke.disabled=true;try{const {error}=await db.rpc('builder_revoke_planner',{p_user_id:revoke.dataset.revokePlanner});if(error)throw error;await loadPlanners()}catch(err){alert(err.message||'Could not revoke access.')}finally{revoke.disabled=false}}
+});
+
+
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session){const {data,error}=await db.rpc('builder_is_owner');if(!error&&data===true)showApp(session.user.email);else{await db.auth.signOut();say('#loginStatus','This email is not authorised for Builder Board.')}}})();
+
+    }catch(error){
+      console.error('Application startup failed:',error);
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The board could not finish loading. Please refresh and try again.';
+    }
+  }
+  function loadSource(index){
+    var sources=[
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    if(index>=sources.length){
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The secure connection library could not load. Check your internet connection and refresh.';
+      return;
+    }
+    var script=document.createElement('script');
+    var timer=setTimeout(function(){
+      script.onload=null;script.onerror=null;
+      if(script.parentNode)script.parentNode.removeChild(script);
+      loadSource(index+1);
+    },9000);
+    script.src=sources[index];
+    script.onload=function(){
+      clearTimeout(timer);
+      if(window.supabase&&window.supabase.createClient)startApp();
+      else loadSource(index+1);
+    };
+    script.onerror=function(){clearTimeout(timer);loadSource(index+1);};
+    document.head.appendChild(script);
+  }
+  if(window.supabase&&window.supabase.createClient)startApp();
+  else loadSource(0);
+})();
+</script></body></html>

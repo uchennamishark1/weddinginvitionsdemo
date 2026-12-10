@@ -1,10 +1,123 @@
 {
+  "rewrites": [
+    {
+      "source": "/owner-console-7f3a9c2d8b6e41a5b0d4f927c8e16a3f",
+      "destination": "/builder.html"
+    },
+    {
+      "source": "/staff-entry-4c91e2a7b6d8435f9a20c4e18d7b6f32",
+      "destination": "/security.html"
+    },
+    {
+      "source": "/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b",
+      "destination": "/planner.html"
+    }
+  ],
   "headers": [
-    {"source": "/", "headers": [{"key":"Cache-Control","value":"no-cache, no-store, must-revalidate"},{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}]},
-    {"source": "/index.html", "headers": [{"key":"Cache-Control","value":"no-cache, no-store, must-revalidate"},{"key":"X-Content-Type-Options","value":"nosniff"}]},
-    {"source": "/style.css", "headers": [{"key":"Cache-Control","value":"public, max-age=3600, stale-while-revalidate=86400"}]},
-    {"source": "/script.js", "headers": [{"key":"Cache-Control","value":"public, max-age=300, stale-while-revalidate=3600"}]},
-    {"source": "/qrcode.min.js", "headers": [{"key":"Cache-Control","value":"public, max-age=86400, stale-while-revalidate=604800"}]},
-    {"source": "/supabase-config.js", "headers": [{"key":"Cache-Control","value":"public, max-age=300, stale-while-revalidate=3600"}]}
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/style.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/script.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=3600"
+        }
+      ]
+    },
+    {
+      "source": "/qrcode.min.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/supabase-config.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300, stale-while-revalidate=3600"
+        }
+      ]
+    },
+    {
+      "source": "/builder.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/security.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/planner.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    }
   ]
 }
