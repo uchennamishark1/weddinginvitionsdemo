@@ -3,14 +3,37 @@
     {
       "source": "/owner-console-7f3a9c2d8b6e41a5b0d4f927c8e16a3f",
       "destination": "/builder.html"
+    },
+    {
+      "source": "/staff-entry-4c91e2a7b6d8435f9a20c4e18d7b6f32",
+      "destination": "/security.html"
     }
   ],
   "headers": [
     {
       "source": "/builder.html",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
-        { "key": "Cache-Control", "value": "no-store, max-age=0" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
+      ]
+    },
+    {
+      "source": "/security.html",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
+        }
       ]
     }
   ]
