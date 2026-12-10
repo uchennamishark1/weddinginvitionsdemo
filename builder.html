@@ -40,11 +40,11 @@
   <div class="field span2"><label>Event photos (up to 3)</label><input name="photos" type="file" accept="image/*" multiple><span class="note">Images are resized before saving.</span></div>
  </div><button class="btn" id="createBtn">Create event and generate tickets</button><p class="status" id="createStatus" role="status"></p></form></div></section>
  <section id="tab-planners" class="hidden">
- <div class="panel"><h2>Event planner access</h2><p class="muted">Enter the planner’s email, choose their event and create a password. Nothing is emailed or sent automatically. Give them the email and password yourself.</p>
+ <div class="panel"><h2>Event planner access</h2><p class="muted">Enter the planner’s email and choose their event. We’ll email them a secure sign-in link; no password is created or shared.</p>
  <form id="plannerForm"><div class="create-grid">
  <div class="field"><label>Planner email</label><input name="email" type="email" required autocomplete="off" placeholder="planner@example.com"></div>
  <div class="field"><label>Assign event</label><select name="event_id" required><option value="">Choose an event</option></select></div>
- <div class="field span2"><label>Set password / reset password</label><input name="password" type="password" minlength="10" required autocomplete="new-password" placeholder="At least 10 characters"></div>
+ 
  </div><button class="btn" id="plannerSave">Create planner access / Save changes</button><p class="status" id="plannerStatus" role="status"></p></form>
  <p class="note">If the same planner is already assigned, saving a new password resets it. Reassigning them moves their access to the selected event.</p><p class="note">Planner sign-in page: <a href="/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b" target="_blank" rel="noopener">Open planner board</a>. Give this link, their email and password to the planner.</p></div>
  <div class="panel"><div class="panelhead"><div><h2>Assigned planners</h2><p class="muted">Manage who can access each event.</p></div><button class="btn secondary" id="refreshPlanners" type="button">Refresh</button></div><div id="plannerList">Loading…</div></div>
@@ -117,7 +117,7 @@ async function loadPlanners(){
  const {data,error}=await db.rpc('builder_list_planners');
  if(error){say('#plannerList','Could not load planners: '+error.message);return}
  const rows=Array.isArray(data)?data:[];
- $('#plannerList').innerHTML=rows.length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Planner</th><th>Assigned event</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(p=>'<tr style="border-top:1px solid var(--line)"><td style="padding:10px">'+escapeHtml(p.email)+'</td><td>'+escapeHtml(p.event_title)+'</td><td>'+(p.is_active?'Active':'Revoked')+'</td><td><button class="btn secondary" data-reset-planner="'+escapeHtml(p.email)+'" data-event="'+p.event_id+'">Reset password</button> '+(p.is_active?'<button class="btn danger" data-revoke-planner="'+p.user_id+'">Revoke</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No planners assigned yet.</p>';
+ $('#plannerList').innerHTML=rows.length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Planner</th><th>Assigned event</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(p=>'<tr style="border-top:1px solid var(--line)"><td style="padding:10px">'+escapeHtml(p.email)+'</td><td>'+escapeHtml(p.event_title)+'</td><td>'+(p.is_active?'Active':'Revoked')+'</td><td><button class="btn secondary" data-reset-planner="'+escapeHtml(p.email)+'" data-event="'+p.event_id+'">Resend sign-in link</button> '+(p.is_active?'<button class="btn danger" data-revoke-planner="'+p.user_id+'">Revoke</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No planners assigned yet.</p>';
 }
 $('#plannerForm').onsubmit=async e=>{
  e.preventDefault();const f=new FormData(e.currentTarget),b=$('#plannerSave');
@@ -133,7 +133,7 @@ $('#plannerForm').onsubmit=async e=>{
 $('#refreshPlanners').onclick=loadPlanners;
 $('#plannerList').addEventListener('click',async e=>{
  const reset=e.target.closest('[data-reset-planner]');
- if(reset){$('#plannerForm').elements.email.value=reset.dataset.resetPlanner;$('#plannerForm').elements.event_id.value=reset.dataset.event;$('#plannerForm').elements.password.focus();say('#plannerStatus','Enter a new password and save to reset this planner’s access.');$('#plannerForm').scrollIntoView({behavior:'smooth'});return}
+ if(reset){$('#plannerForm').elements.email.value=reset.dataset.resetPlanner;$('#plannerForm').elements.event_id.value=reset.dataset.event;$('#plannerForm').requestSubmit();return}
  const revoke=e.target.closest('[data-revoke-planner]');
  if(revoke){if(!confirm('Revoke this planner’s access immediately?'))return;revoke.disabled=true;try{const {error}=await db.rpc('builder_revoke_planner',{p_user_id:revoke.dataset.revokePlanner});if(error)throw error;await loadPlanners()}catch(err){alert(err.message||'Could not revoke access.')}finally{revoke.disabled=false}}
 });
