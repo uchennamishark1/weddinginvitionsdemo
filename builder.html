@@ -51,8 +51,15 @@
  </section>
 
 </div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script>
+<script src="supabase-config.js"></script>
 <script>
+(function(){
+  var started=false;
+  function startApp(){
+    if(started)return;
+    started=true;
+    try{
+
 const db=supabase.createClient(WEDDING_SUPABASE_URL,WEDDING_SUPABASE_KEY),$=s=>document.querySelector(s);\n
 let ownerEmail='';
 function say(id,msg){$(id).textContent=msg}
@@ -140,4 +147,39 @@ $('#plannerList').addEventListener('click',async e=>{
 
 
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){const {data,error}=await db.rpc('builder_is_owner');if(!error&&data===true)showApp(session.user.email);else{await db.auth.signOut();say('#loginStatus','This email is not authorised for Builder Board.')}}})();
+
+    }catch(error){
+      console.error('Application startup failed:',error);
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The board could not finish loading. Please refresh and try again.';
+    }
+  }
+  function loadSource(index){
+    var sources=[
+      'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+      'https://unpkg.com/@supabase/supabase-js@2'
+    ];
+    if(index>=sources.length){
+      var status=document.querySelector('#loginStatus,#msg,#status');
+      if(status)status.textContent='The secure connection library could not load. Check your internet connection and refresh.';
+      return;
+    }
+    var script=document.createElement('script');
+    var timer=setTimeout(function(){
+      script.onload=null;script.onerror=null;
+      if(script.parentNode)script.parentNode.removeChild(script);
+      loadSource(index+1);
+    },9000);
+    script.src=sources[index];
+    script.onload=function(){
+      clearTimeout(timer);
+      if(window.supabase&&window.supabase.createClient)startApp();
+      else loadSource(index+1);
+    };
+    script.onerror=function(){clearTimeout(timer);loadSource(index+1);};
+    document.head.appendChild(script);
+  }
+  if(window.supabase&&window.supabase.createClient)startApp();
+  else loadSource(0);
+})();
 </script></body></html>
