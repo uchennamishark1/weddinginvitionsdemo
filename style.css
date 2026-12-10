@@ -53,3 +53,13 @@
 #codeMessage{color:#8d3543;font-size:12px}
 @media(max-width:480px){.curtain-stage{padding:20px 12px}.curtain-mark{margin-bottom:16px}.curtain-stage h1{font-size:42px}.curtain-panel{width:53%}.code-gate{margin:28px auto;padding:22px 16px}.door-scene{padding:14px 5px}.door-scene h1{font-size:34px}.curtain-open{padding:14px 20px}}
 @media(prefers-reduced-motion:reduce){.curtain-panel,.curtain-stage,#invite,.door-scene.doors-opening{transition:none!important;animation:none!important}.curtain-panel{transition-duration:.01ms!important}}
+
+/* Paired invitation doors: the two panels part after a valid code */
+.door-scene{isolation:isolate}
+.door-scene:before,.door-scene:after{content:"";position:absolute;z-index:2;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#e9d8b9,#fff8e9 22%,#e8d5b1 92%,#c7a875);border:1px solid #c6a76f;box-shadow:inset 0 0 0 7px #f7ecd7,inset 0 0 0 8px #c9ab73;transition:transform .78s cubic-bezier(.72,0,.18,1);pointer-events:none}
+.door-scene:before{left:0;transform-origin:left center;border-right:2px solid #b89559}
+.door-scene:after{right:0;transform-origin:right center;border-left:2px solid #b89559}
+.door-scene>*{position:relative;z-index:1}
+.door-scene.doors-opening:before{transform:translateX(-102%) perspective(600px) rotateY(12deg)}
+.door-scene.doors-opening:after{transform:translateX(102%) perspective(600px) rotateY(-12deg)}
+@media(prefers-reduced-motion:reduce){.door-scene:before,.door-scene:after{transition:none!important}}
