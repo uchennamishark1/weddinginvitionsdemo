@@ -138,6 +138,6 @@ $('#plannerList').addEventListener('click',async e=>{
  if(revoke){if(!confirm('Revoke this planner’s access immediately?'))return;revoke.disabled=true;try{const {error}=await db.rpc('builder_revoke_planner',{p_user_id:revoke.dataset.revokePlanner});if(error)throw error;await loadPlanners()}catch(err){alert(err.message||'Could not revoke access.')}finally{revoke.disabled=false}}
 });
 
-$('#passwordForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),password=f.get('password');if(password!==f.get('confirm')){say('#passwordStatus','The passwords do not match.');return}try{const {error}=await db.auth.updateUser({password});if(error)throw error;say('#passwordStatus','Password updated successfully.')}catch(err){say('#passwordStatus',err.message||'Could not update password.')}};
+
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session){const {data,error}=await db.rpc('builder_is_owner');if(!error&&data===true)showApp(session.user.email);else{await db.auth.signOut();say('#loginStatus','This email is not authorised for Builder Board.')}}})();
 </script></body></html>
