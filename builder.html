@@ -38,15 +38,17 @@
   <div class="field"><label>Individual tickets to generate</label><input name="count" type="number" min="1" max="500" value="100" required></div>
   <div class="field span2"><label>Event details, dress code and programme</label><textarea name="description" rows="4"></textarea></div>
   <div class="field span2"><label>Event photos (up to 3)</label><input name="photos" type="file" accept="image/*" multiple><span class="note">Images are resized before saving.</span></div>
+  <div class="field"><label>Event manager email (optional)</label><input name="managerEmail" type="email" autocomplete="off" placeholder="manager@example.com"></div>
+  <div class="field"><label>Event manager password (optional)</label><input name="managerPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Create a password (12+ characters)"><span class="note">Both manager fields must be completed together. No email verification is sent.</span></div>
  </div><button class="btn" id="createBtn">Create event and generate tickets</button><p class="status" id="createStatus" role="status"></p></form></div></section>
  <section id="tab-planners" class="hidden">
  <div class="panel"><h2>Event planner access</h2><p class="muted">Enter the planner’s email and choose their event. They can access only the event assigned to that email.</p>
  <form id="plannerForm"><div class="create-grid">
- <div class="field"><label>Planner email</label><input name="email" type="email" required autocomplete="off" placeholder="planner@example.com"></div>
- <div class="field"><label>Assign event</label><select name="event_id" required><option value="">Choose an event</option></select></div>
- 
- </div><button class="btn" id="plannerSave">Create planner access / Save changes</button><p class="status" id="plannerStatus" role="status"></p></form>
- <p class="note">If the same planner is already assigned, saving a new password resets it. Reassigning them moves their access to the selected event.</p><p class="note">Planner sign-in page: <a href="/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b" target="_blank" rel="noopener">Open planner board</a>. Give this link to the planner. They sign in using their assigned email.</p></div>
+ <div class="field"><label>Event manager email</label><input name="email" type="email" required autocomplete="off" placeholder="manager@example.com"></div>
+ <div class="field"><label>Event manager password</label><input name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password" placeholder="Create a password (12+ characters)"></div>
+ <div class="field span2"><label>Assign event</label><select name="event_id" required><option value="">Choose an event</option></select></div>
+ </div><button class="btn" id="plannerSave">Save event manager login</button><p class="status" id="plannerStatus" role="status"></p></form>
+ <p class="note">This creates or resets the manager’s email-and-password login. No verification email or sign-in link is sent. Each manager can access only their assigned event.</p><p class="note">Manager sign-in page: <a href="/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b" target="_blank" rel="noopener">Open Event Manager Board</a>. Give the manager this link with their email and password.</p></div>
  <div class="panel"><div class="panelhead"><div><h2>Assigned planners</h2><p class="muted">Manage who can access each event.</p></div><button class="btn secondary" id="refreshPlanners" type="button">Refresh</button></div><div id="plannerList">Loading…</div></div>
  </section>
 
@@ -110,7 +112,7 @@ $('#closeGuests').onclick=()=>$('#guestManager').classList.add('hidden');
 $('#guestRows').addEventListener('click',async e=>{const sent=e.target.closest('[data-mark-sent]');if(sent){sent.disabled=true;try{const {error}=await db.rpc('builder_mark_invitation_sent',{p_invitation_id:sent.dataset.markSent});if(error)throw error;await loadGuests(currentGuestEvent);await loadOverview()}catch(err){alert(err.message||'Could not mark sent.')}return}const copy=e.target.closest('[data-copy-link]');if(copy){const msg='You’re invited to '+copy.dataset.title+'!\\n\\nYour personal invitation code: '+copy.dataset.code+'\\n\\nOpen your invitation: '+new URL(copy.dataset.copyLink,location.origin).href;try{await navigator.clipboard.writeText(msg);copy.textContent='Copied'}catch{prompt('Copy invitation message',msg)}}});
 let currentGuestEvent=null;const originalLoadGuests=loadGuests;loadGuests=async id=>{currentGuestEvent=id;return originalLoadGuests(id)};
 function photoData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=reject;img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',.72))};img.src=reader.result};reader.readAsDataURL(file)})}
-$('#createForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),files=[...e.currentTarget.elements.photos.files];if(files.length>3){say('#createStatus','Choose no more than three photos.');return}const b=$('#createBtn');b.disabled=true;b.textContent='Creating event…';try{const images=await Promise.all(files.map(photoData));const {data,error}=await db.rpc('builder_create_event',{p_title:f.get('title'),p_couple_names:f.get('couple'),p_event_date:f.get('date'),p_venue:f.get('venue'),p_address:f.get('address'),p_start_time:f.get('time'),p_rsvp_deadline:f.get('deadline')||null,p_description:f.get('description'),p_image_urls:images,p_ticket_count:Number(f.get('count'))});if(error)throw error;say('#createStatus','Event created. '+((data && data.tickets && data.tickets.length)||0)+' individual tickets generated.');e.currentTarget.reset();e.currentTarget.elements.count.value=100;await loadOverview();document.querySelector('[data-tab="events"]').click()}catch(err){say('#createStatus',err.message||'Could not create event.')}finally{b.disabled=false;b.textContent='Create event and generate tickets'}};
+$('#createForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,f=new FormData(form),files=[...form.elements.photos.files],managerEmail=String(f.get('managerEmail')||'').trim().toLowerCase(),managerPassword=String(f.get('managerPassword')||'');if(files.length>3){say('#createStatus','Choose no more than three photos.');return}if(Boolean(managerEmail)!==Boolean(managerPassword)){say('#createStatus','Enter both the event manager email and password, or leave both blank.');return}if(managerPassword&&managerPassword.length<12){say('#createStatus','The event manager password must be at least 12 characters.');return}const b=$('#createBtn');b.disabled=true;b.textContent='Creating event…';try{const images=await Promise.all(files.map(photoData));const {data,error}=await db.rpc('builder_create_event',{p_title:f.get('title'),p_couple_names:f.get('couple'),p_event_date:f.get('date'),p_venue:f.get('venue'),p_address:f.get('address'),p_start_time:f.get('time'),p_rsvp_deadline:f.get('deadline')||null,p_description:f.get('description'),p_image_urls:images,p_ticket_count:Number(f.get('count'))});if(error)throw error;let managerMessage='';if(managerEmail){const {data:managerData,error:managerError}=await db.functions.invoke('manage-event-planner',{body:{email:managerEmail,password:managerPassword,event_id:data.event_id}});if(managerError||managerData&&managerData.error)managerMessage=' Event and tickets were created, but manager login setup failed: '+(managerError?.message||managerData.error)+'. You can finish it in Planner access.';else managerMessage=' Event manager login created for '+managerEmail+'.'}say('#createStatus','Event created. '+((data&&data.tickets&&data.tickets.length)||0)+' individual tickets generated.'+managerMessage);form.reset();form.elements.count.value=100;await loadOverview();document.querySelector('[data-tab="events"]').click()}catch(err){say('#createStatus',err.message||'Could not create event.')}finally{b.disabled=false;b.textContent='Create event and generate tickets'}};
 
 async function loadPlannerEventOptions(){
  const sel=$('#plannerForm').elements.event_id;
@@ -124,23 +126,25 @@ async function loadPlanners(){
  const {data,error}=await db.rpc('builder_list_planners');
  if(error){say('#plannerList','Could not load planners: '+error.message);return}
  const rows=Array.isArray(data)?data:[];
- $('#plannerList').innerHTML=rows.length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Planner</th><th>Assigned event</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(p=>'<tr style="border-top:1px solid var(--line)"><td style="padding:10px">'+escapeHtml(p.email)+'</td><td>'+escapeHtml(p.event_title)+'</td><td>'+(p.is_active?'Active':'Revoked')+'</td><td><button class="btn secondary" data-reset-planner="'+escapeHtml(p.email)+'" data-event="'+p.event_id+'">Reset access</button> '+(p.is_active?'<button class="btn danger" data-revoke-planner="'+p.user_id+'">Revoke</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No planners assigned yet.</p>';
+ $('#plannerList').innerHTML=rows.length?'<div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left;padding:10px">Planner</th><th>Assigned event</th><th>Status</th><th>Actions</th></tr></thead><tbody>'+rows.map(p=>'<tr style="border-top:1px solid var(--line)"><td style="padding:10px">'+escapeHtml(p.email)+'</td><td>'+escapeHtml(p.event_title)+'</td><td>'+(p.is_active?'Active':'Revoked')+'</td><td><button class="btn secondary" data-reset-planner="'+escapeHtml(p.email)+'" data-event="'+p.event_id+'">Set / change password</button> '+(p.is_active?'<button class="btn danger" data-revoke-planner="'+p.user_id+'">Revoke</button>':'')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">No planners assigned yet.</p>';
 }
 $('#plannerForm').onsubmit=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),b=$('#plannerSave'),email=String(f.get('email')).trim().toLowerCase();
- b.disabled=true;b.textContent='Assigning planner…';
+ e.preventDefault();const f=new FormData(e.currentTarget),b=$('#plannerSave'),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password')||'');
+ if(password.length<12){say('#plannerStatus','Use a password with at least 12 characters.');return}
+ b.disabled=true;b.textContent='Saving manager login…';
  try{
-  const {data,error}=await db.functions.invoke('manage-event-planner',{body:{email,event_id:f.get('event_id')}});
-  if(error)throw error;if((data && data.error))throw new Error(data.error);
-  say('#plannerStatus','Planner access assigned to '+data.email+'. They can now proceed with their assigned email. No email is sent.');
+  const {data,error}=await db.functions.invoke('manage-event-planner',{body:{email,password,event_id:f.get('event_id')}});
+  if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  say('#plannerStatus','Event manager login saved for '+data.email+'. Share the planner board link, email and password. No email is sent.');
+  e.currentTarget.elements.password.value='';
   await loadPlanners();
- }catch(err){say('#plannerStatus',err.message||'Could not assign planner access.')}
- finally{b.disabled=false;b.textContent='Assign planner'}
+ }catch(err){say('#plannerStatus',err.message||'Could not save event manager login.')}
+ finally{b.disabled=false;b.textContent='Save event manager login'}
 };
 $('#refreshPlanners').onclick=loadPlanners;
 $('#plannerList').addEventListener('click',async e=>{
  const reset=e.target.closest('[data-reset-planner]');
- if(reset){$('#plannerForm').elements.email.value=reset.dataset.resetPlanner;$('#plannerForm').elements.event_id.value=reset.dataset.event;$('#plannerForm').requestSubmit();return}
+ if(reset){$('#plannerForm').elements.email.value=reset.dataset.resetPlanner;$('#plannerForm').elements.event_id.value=reset.dataset.event;$('#plannerForm').elements.password.value='';say('#plannerStatus','Enter a new password of at least 12 characters, then save to reset this manager login.');$('#plannerForm').scrollIntoView({behavior:'smooth',block:'center'});$('#plannerForm').elements.password.focus();return}
  const revoke=e.target.closest('[data-revoke-planner]');
  if(revoke){if(!confirm('Revoke this planner’s access immediately?'))return;revoke.disabled=true;try{const {error}=await db.rpc('builder_revoke_planner',{p_user_id:revoke.dataset.revokePlanner});if(error)throw error;await loadPlanners()}catch(err){alert(err.message||'Could not revoke access.')}finally{revoke.disabled=false}}
 });
