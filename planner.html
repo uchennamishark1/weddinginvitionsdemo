@@ -30,13 +30,12 @@ async function openBoard(){
  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
 }
 $('#loginForm').onsubmit=async e=>{
- e.preventDefault();const f=new FormData(e.currentTarget),b=$('#loginBtn'),email=String(f.get('email')).trim().toLowerCase(),password=String(f.get('password'));b.disabled=true;b.textContent='Signing in…';
+ e.preventDefault();const f=new FormData(e.currentTarget),b=$('#loginBtn'),email=String(f.get('email')).trim().toLowerCase();b.disabled=true;b.textContent='Sending secure link…';
  try{
-  const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;
-  const {error:scopeError}=await db.rpc('planner_begin_login');if(scopeError)throw scopeError;
-  await openBoard();
- }catch(err){await db.auth.signOut();say('#loginStatus',err.message||'Could not sign in. Check the email and password supplied by the owner.')}
- finally{b.disabled=false;b.textContent='Open my event'}
+  const {error}=await db.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+'/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b'}});if(error)throw error;
+  say('#loginStatus','If this email is assigned to an event, a secure sign-in link has been sent. Open it on this device to access your event.');
+ }catch(err){say('#loginStatus',err.message||'Could not send sign-in link.')}
+ finally{b.disabled=false;b.textContent='Email me a sign-in link'}
 };
 $('#guestRows').addEventListener('click',async e=>{const sent=e.target.closest('[data-sent]');if(sent){sent.disabled=true;try{const {error}=await db.rpc('planner_mark_invitation_sent',{p_invitation_id:sent.dataset.sent});if(error)throw error;await openBoard()}catch(err){alert(err.message||'Could not update invitation status.')}return}const copy=e.target.closest('[data-copy]');if(copy){const msg='You’re invited to '+copy.dataset.title+'!\n\nYour personal invitation code: '+copy.dataset.code+'\n\nOpen your invitation: '+new URL(copy.dataset.copy,location.origin).href;try{await navigator.clipboard.writeText(msg);copy.textContent='Copied'}catch{prompt('Copy invitation message',msg)}}});
 $('#refresh').onclick=async()=>{try{await openBoard()}catch(err){say('#guestRows',err.message)}};
