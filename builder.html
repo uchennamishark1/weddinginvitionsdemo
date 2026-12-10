@@ -62,7 +62,7 @@ $('#emailForm').onsubmit=async e=>{e.preventDefault();const email=$('#email').va
 $('#signOut').onclick=async()=>{await db.auth.signOut();$('#app').style.display='none';$('#login').classList.remove('hidden');say('#loginStatus','Builder Board locked.')};
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));['events','create'].forEach(t=>$('#tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));});
 $('#refresh').onclick=loadOverview;
-function syncCustomEventType(){const form=$('#editForm'),wrap=$('#editCustomEventType');const update=()=>{const show=form.elements.eventType.value==='other';wrap.classList.toggle('hidden',!show);if(!show)form.elements.eventTypeCustom.value=''};form.elements.eventType.addEventListener('change',update);update()}
+function syncCustomEventType(){const form=$('#editForm'),wrap=$('#editCustomEventType'),field=form.elements.eventTypeCustom;const update=()=>{const show=form.elements.eventType.value==='other';wrap.classList.toggle('hidden',!show);field.required=show;if(!show)field.value=''};form.elements.eventType.addEventListener('change',update);update()}
 syncCustomEventType();
 let editingEventId=null,editingImages=[];
 async function loadEventEditor(id){
