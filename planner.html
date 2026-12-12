@@ -17,6 +17,7 @@
 <div class="field"><label>Start time</label><input name="time" placeholder="e.g. 2:00 PM"></div>
 <div class="field"><label>Venue</label><input name="venue" required maxlength="220"></div>
 <div class="field"><label>Full address</label><input name="address"></div>
+<div class="field span2"><label>Invitation URL name</label><input name="slug" maxlength="70" pattern="[A-Za-z0-9-]{3,70}" required><span class="muted">Short link: eventovia.vercel.app/your-event-name</span></div>
 <div class="field"><label>RSVP deadline</label><input name="deadline" type="date"></div>
 <div class="field"><label>Event photos (up to 3)</label><input name="photos" type="file" accept="image/*" multiple><span class="muted">Choose replacement photos. Leave empty to keep current photos.</span></div>
 <div class="field span2"><label>Event description / programme</label><textarea name="description" maxlength="3000"></textarea></div>
@@ -55,7 +56,7 @@ function fillEditor(ev){
  const f=$('#eventEditor');
  f.elements.title.value=ev.title||'';f.elements.couple.value=ev.couple_names||'';
  f.elements.date.value=dateValue(ev.event_date);f.elements.time.value=ev.start_time||'';
- f.elements.venue.value=ev.venue||'';f.elements.address.value=ev.address||'';
+ f.elements.venue.value=ev.venue||'';f.elements.address.value=ev.address||'';f.elements.slug.value=ev.invitation_slug||'';
  f.elements.deadline.value=dateValue(ev.rsvp_deadline);f.elements.description.value=ev.description||'';
  const d=ev.design_settings||{};
  f.elements.theme.value=d.theme||'classic';f.elements.layout.value=d.layout||'editorial';f.elements.font.value=d.font||'serif';
@@ -89,7 +90,7 @@ $('#eventEditor').onsubmit=async e=>{
   const images=files.length?await Promise.all(files.map(resizePhoto)):(currentEvent.image_urls||[]);
   const design={theme:fd.get('theme'),layout:fd.get('layout'),font:fd.get('font'),headline:fd.get('headline'),welcome_text:fd.get('welcome'),background:fd.get('background'),primary:fd.get('primary'),accent:fd.get('accent')};
   const {data,error}=await db.rpc('planner_update_event',{p_title:fd.get('title'),p_couple_names:fd.get('couple'),p_event_date:fd.get('date'),p_start_time:fd.get('time'),p_venue:fd.get('venue'),p_address:fd.get('address'),p_rsvp_deadline:fd.get('deadline')||null,p_description:fd.get('description'),p_image_urls:images,p_design_settings:design});
-  if(error)throw error;currentEvent=data.event;fillEditor(currentEvent);say('#saveStatus','Saved and published. Your public invitation now uses this design.');await openBoard();
+  if(error)throw error;const {data:slugData,error:slugError}=await db.rpc('planner_set_event_slug',{p_slug:fd.get('slug')});if(slugError)throw slugError;currentEvent=data.event;currentEvent.invitation_slug=slugData.slug;fillEditor(currentEvent);say('#saveStatus','Saved and published. Invitation link: https://eventovia.vercel.app/'+slugData.slug);await openBoard();
  }catch(err){say('#saveStatus',err.message||'Could not save event changes.')}
  finally{b.disabled=false;b.textContent='Save event & publish design'}
 };
