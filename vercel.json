@@ -19,6 +19,10 @@
     {
       "source": "/planner-room-91e6b4c8a2d743f0b5c7e1a9d6f2834b",
       "destination": "/planner.html"
+    },
+    {
+      "source": "/:eventSlug([a-z0-9-]+)",
+      "destination": "/invite.html?event_slug=$1"
     }
   ],
   "headers": [
@@ -168,6 +172,19 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300, stale-while-revalidate=3600"
+        }
+      ]
+    },
+    {
+      "source": "/:eventSlug([a-z0-9-]+)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store, max-age=0"
         }
       ]
     }
